@@ -107,7 +107,7 @@ async def _save_to_db(data: dict, html: str, edition: int, topic: str) -> str:
     try:
         import psycopg2
         import uuid
-        conn = psycopg2.connect(host="supabase-db", port=5432, user="postgres", password="postgres", dbname="postgres")
+        conn = psycopg2.connect(host="supabase-db", port=5432, user="postgres", password="r3UQy0fpwfIUXYLOFNTT3mD", dbname="postgres")
         cur = conn.cursor()
         nid = str(uuid.uuid4())
         cur.execute("""

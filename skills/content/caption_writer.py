@@ -13,10 +13,17 @@ class CaptionWriter:
         with open(prompt_path, "r", encoding="utf-8") as f:
             prompt_template = f.read()
 
-        prompt = prompt_template.format(topic=topic)
+        prompt = prompt_template.format(
+            topic=topic,
+            objective="engajar e informar sobre o destino",
+            persona="família brasileira que ama viajar",
+            cta_type="salvar para a próxima viagem",
+            tom="amigável e inspirador"
+        )
 
         response = completion(
-            model="local-fast", # Usar modelo local para legendas
+            model="ollama/qwen2.5:7b",
+            api_base="http://ollama:11434",
             messages=[
                 {"role": "system", "content": "Você é um especialista em escrever legendas para redes sociais."},
                 {"role": "user", "content": prompt}

@@ -89,7 +89,7 @@ async def cockpit_mode(mode: CockpitMode):
     if mode == CockpitMode.CEO:
         try:
             import psycopg2
-            conn = psycopg2.connect(host="supabase-db", port=5432, user="postgres", password="postgres", dbname="postgres")
+            conn = psycopg2.connect(host="supabase-db", port=5432, user="postgres", password="r3UQy0fpwfIUXYLOFNTT3mD", dbname="postgres")
             cur = conn.cursor()
             cur.execute("SELECT COUNT(*) FROM jobs WHERE status = 'awaiting_approval'")
             pending = cur.fetchone()[0]

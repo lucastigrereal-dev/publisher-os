@@ -41,7 +41,7 @@ class CredentialWatcher:
         try:
             import httpx
             t0 = time.time()
-            r = httpx.get("http://litellm:4002/health", timeout=5)
+            r = httpx.get("http://litellm:4000/health", timeout=5)
             ms = (time.time()-t0)*1000
             if r.status_code == 200:
                 return ServiceHealth("litellm", HealthStatus.OK, ms)
@@ -70,7 +70,7 @@ class CredentialWatcher:
             t0 = time.time()
             conn = psycopg2.connect(
                 host="supabase-db", port=5432,
-                user="postgres", password="postgres", dbname="postgres",
+                user="postgres", password="r3UQy0fpwfIUXYLOFNTT3mD", dbname="postgres",
                 connect_timeout=5
             )
             conn.close()

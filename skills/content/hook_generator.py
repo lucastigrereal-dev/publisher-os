@@ -16,7 +16,8 @@ class HookGenerator:
         prompt = prompt_template.format(topic=topic)
 
         response = completion(
-            model="local-fast", # Usar modelo local para hooks simples
+            model="ollama/qwen2.5:7b",
+            api_base="http://ollama:11434",
             messages=[
                 {"role": "system", "content": "Você é um especialista em criar hooks virais."},
                 {"role": "user", "content": prompt}

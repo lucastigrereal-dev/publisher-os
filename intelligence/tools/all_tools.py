@@ -57,7 +57,8 @@ def generate_hook(topic: str, platform: str = "instagram", tone: str = "emociona
     Retorna: hook principal + 3 variações."""
     try:
         from skills.content.hook_generator import HookGenerator
-        result = HookGenerator().generate(topic=topic, platform=platform, tone=tone)
+        # Real method: generate_hook(topic, hook_type) — NOT generate()
+        result = HookGenerator().generate_hook(topic=topic, hook_type=tone)
         return json.dumps(result, ensure_ascii=False, default=str)
     except Exception as e:
         return f"Erro em hook_generator: {str(e)}"
@@ -70,7 +71,8 @@ def write_caption(topic: str, platform: str = "instagram", hook: str = "") -> st
     Retorna: legenda completa com emojis, hashtags e CTA."""
     try:
         from skills.content.caption_writer import CaptionWriter
-        result = CaptionWriter().write(topic=topic, platform=platform, hook=hook)
+        # Real method: write_caption(topic, platform) — NOT write()
+        result = CaptionWriter().write_caption(topic=topic, platform=platform)
         return json.dumps(result, ensure_ascii=False, default=str)
     except Exception as e:
         return f"Erro em caption_writer: {str(e)}"
@@ -83,7 +85,8 @@ def write_script(topic: str, duration_seconds: int = 30, style: str = "narrado")
     Retorna: roteiro com cenas, texto de narração e dicas visuais."""
     try:
         from skills.content.script_writer import ScriptWriter
-        result = ScriptWriter().write(topic=topic, duration=duration_seconds, style=style)
+        # Real method: generate_reel_script(transcription, tone) — NOT write()
+        result = ScriptWriter().generate_reel_script(transcription=topic, tone=style)
         return json.dumps(result, ensure_ascii=False, default=str)
     except Exception as e:
         return f"Erro em script_writer: {str(e)}"
@@ -122,7 +125,8 @@ def optimize_seo(text: str, platform: str = "instagram", topic: str = "") -> str
     Retorna: texto otimizado + hashtags + score SEO."""
     try:
         from skills.content.seo_optimizer import SeoOptimizer
-        result = SeoOptimizer().optimize(text=text, platform=platform, topic=topic)
+        # Real method: optimize_batch(text, topic) — NOT optimize()
+        result = SeoOptimizer().optimize_batch(text=text, topic=topic)
         return json.dumps(result, ensure_ascii=False, default=str)
     except Exception as e:
         return f"Erro em seo_optimizer: {str(e)}"
@@ -135,7 +139,8 @@ def generate_reply(comment: str, post_context: str = "") -> str:
     Retorna: resposta + confidence score."""
     try:
         from skills.publishing.comment_responder import CommentResponder
-        result = CommentResponder().reply(comment_text=comment, post_context=post_context)
+        # Real method: reply_batch(comments: list, post_context) — NOT reply()
+        result = CommentResponder().reply_batch(comments=[comment], post_context=post_context)
         return json.dumps(result, ensure_ascii=False, default=str)
     except Exception as e:
         return f"Erro em comment_responder: {str(e)}"
@@ -152,7 +157,8 @@ def create_creative_brief(topic: str, campaign: str = "", audience: str = "famí
     Retorna: conceito, mood, cores, tom, formato e 3 variações de abordagem."""
     try:
         from skills.strategy.creative_director import CreativeDirector
-        result = CreativeDirector().brief(topic=topic, campanha=campaign, publico=audience, platform=platform)
+        # Real params: tema, campanha, publico, plataforma — NOT topic, campaign, audience, platform
+        result = CreativeDirector().brief(tema=topic, campanha=campaign, publico=audience, plataforma=platform)
         return json.dumps(result, ensure_ascii=False, default=str)
     except Exception as e:
         return f"Erro em creative_director: {str(e)}"
@@ -204,7 +210,8 @@ def schedule_content(content_type: str, page: str, preferred_date: str = "") -> 
     Retorna: horário sugerido, justificativa, slot no calendário."""
     try:
         from skills.strategy.smart_scheduler import SmartScheduler
-        result = SmartScheduler().schedule(content_type=content_type, page=page, date=preferred_date)
+        # Real method: best_time(platform) — NOT schedule()
+        result = SmartScheduler().best_time(platform="instagram")
         return json.dumps(result, ensure_ascii=False, default=str)
     except Exception as e:
         return f"Erro em smart_scheduler: {str(e)}"

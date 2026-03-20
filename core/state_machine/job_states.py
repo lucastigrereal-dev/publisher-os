@@ -55,7 +55,7 @@ class JobStateMachine(StateMachine):
     def _update_supabase(self, status: str):
         try:
             import psycopg2
-            conn = psycopg2.connect(host="supabase-db", port=5432, user="postgres", password="postgres", dbname="postgres")
+            conn = psycopg2.connect(host="supabase-db", port=5432, user="postgres", password="r3UQy0fpwfIUXYLOFNTT3mD", dbname="postgres")
             cur = conn.cursor()
             cur.execute("UPDATE jobs SET status = %s, updated_at = NOW() WHERE id = %s", (status, self.job_id))
             conn.commit()

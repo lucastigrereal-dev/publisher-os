@@ -15,7 +15,7 @@ def get_training_data(limit: int = 100) -> list:
     """Pega hooks reais com métricas do Supabase."""
     try:
         import psycopg2
-        conn = psycopg2.connect(host="supabase-db", port=5432, user="postgres", password="postgres", dbname="postgres")
+        conn = psycopg2.connect(host="supabase-db", port=5432, user="postgres", password="r3UQy0fpwfIUXYLOFNTT3mD", dbname="postgres")
         cur = conn.cursor()
         cur.execute("""
             SELECT o.metadata->>'hook' as hook, o.metadata->>'topic' as topic,

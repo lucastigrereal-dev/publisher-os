@@ -160,7 +160,7 @@ def train_model_from_history():
         import numpy as np
         import psycopg2
 
-        conn = psycopg2.connect(host="supabase-db", port=5432, user="postgres", password="postgres", dbname="postgres")
+        conn = psycopg2.connect(host="supabase-db", port=5432, user="postgres", password="r3UQy0fpwfIUXYLOFNTT3mD", dbname="postgres")
         cur = conn.cursor()
         cur.execute("""
             SELECT o.metadata->>'hook', o.metadata->>'body', o.metadata->>'page',
