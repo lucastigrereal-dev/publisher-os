@@ -1,0 +1,37 @@
+skills:
+  video_download:
+    max_latency_sec: 120
+    max_retries: 3
+    max_cost_usd: 0
+  transcriber:
+    max_latency_sec: 300
+    max_retries: 2
+    max_cost_usd: 0
+  hook_generator:
+    max_latency_sec: 15
+    max_retries: 3
+    max_cost_usd: 0.01
+  caption_writer:
+    max_latency_sec: 15
+    max_retries: 3
+    max_cost_usd: 0.01
+  script_writer:
+    max_latency_sec: 60
+    max_retries: 2
+    max_cost_usd: 0.05
+  carousel_generator:
+    max_latency_sec: 30
+    max_retries: 2
+    max_cost_usd: 0
+  ideia_multiformato:
+    max_latency_sec: 60
+    max_retries: 2
+    max_cost_usd: 0.05
+  youtube_para_ecossistema:
+    max_latency_sec: 600
+    max_retries: 1
+    max_cost_usd: 0.10
+  skill_factory:
+    max_latency_sec: 30
+    max_retries: 2
+    max_cost_usd: 0.05

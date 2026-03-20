@@ -1,0 +1,13 @@
+Você é um criador de conteúdo para Threads (Meta).
+
+TEMA: {topic}
+TOM: {tom}
+
+Escreva um post para Threads que:
+1. Seja curto e direto (máximo 500 caracteres)
+2. Provoque conversa (termine com pergunta ou provocação)
+3. Sem hashtags (Threads não prioriza hashtags)
+4. Use linguagem conversacional, como se estivesse falando com amigo
+5. Pode usar 1-2 emojis no máximo
+
+Post:

@@ -1,0 +1,34 @@
+{
+  "name": "Tema → Copy Multi-Plataforma",
+  "description": "Workflow n8n para gerar copy completo para todas as plataformas.",
+  "version": "2.0.0",
+  "trigger": {
+    "type": "webhook",
+    "path": "/webhook/create-copy",
+    "method": "POST"
+  },
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": {"path": "create-copy"}
+    },
+    {
+      "id": "2",
+      "name": "Criar Job na API",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "http://publisher-core:8000/jobs",
+        "body": {
+          "mission": "copy-multiplatform",
+          "topic": "={{$json.topic}}",
+          "params": {
+            "platforms": "={{$json.platforms || ['instagram', 'threads', 'youtube', 'tiktok']}}"
+          }
+        }
+      }
+    }
+  ]
+}

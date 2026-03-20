@@ -1,0 +1,8 @@
+Crie um hook de abertura baseado em curiosidade para um vídeo curto.
+
+Tema: {topic}
+Duração do hook: máximo 3 segundos de fala
+Tom: surpreendente, gera vontade de saber mais
+Público: famílias brasileiras interessadas em viagem
+
+Formato: frase única, direta, máximo 12 palavras.

@@ -1,0 +1,464 @@
+# Publisher OS — Skills Registry
+# Inventário central de todas as skills do sistema
+# Lifecycle: experimental → beta → production
+# Tier: core | strategy | expansion | meta
+
+skills:
+  # ===== TIER 1: CORE (production) =====
+  - name: video_download
+    module: skills.download.downloader
+    class: Downloader
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: download
+    avg_cost_usd: 0
+    avg_latency_sec: 30
+    fallback: null
+    description: "Baixa vídeo/áudio via yt-dlp"
+
+  - name: transcriber
+    module: skills.transcribe.transcriber
+    class: Transcriber
+    tier: core
+    lifecycle: production
+    needs_gpu: optional
+    task_type: transcricao
+    avg_cost_usd: 0
+    avg_latency_sec: 120
+    fallback: null
+    description: "Transcreve áudio com timestamps via faster-whisper"
+
+  - name: clip_cutter
+    module: skills.video.clipper
+    class: Clipper
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: edicao
+    avg_cost_usd: 0
+    avg_latency_sec: 15
+    fallback: null
+    description: "Corta vídeo nos timestamps via FFmpeg"
+
+  - name: short_creator
+    module: skills.video.short_creator
+    class: ShortCreator
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: edicao
+    avg_cost_usd: 0
+    avg_latency_sec: 45
+    fallback: null
+    description: "Cria shorts verticais com legenda e logo"
+
+  - name: subtitler
+    module: skills.video.subtitler
+    class: Subtitler
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: edicao
+    avg_cost_usd: 0
+    avg_latency_sec: 20
+    fallback: null
+    description: "Queima legendas em vídeo"
+
+  - name: composer
+    module: skills.video.composer
+    class: Composer
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: edicao
+    avg_cost_usd: 0
+    avg_latency_sec: 30
+    fallback: null
+    description: "Compõe vídeo final com múltiplas camadas"
+
+  - name: tts_narrator
+    module: skills.tts.narrator
+    class: Narrator
+    tier: core
+    lifecycle: production
+    needs_gpu: optional
+    task_type: tts
+    avg_cost_usd: 0
+    avg_latency_sec: 15
+    fallback: null
+    description: "Voiceover local PT-BR via Kokoro TTS"
+
+  - name: hook_generator
+    module: skills.content.hook_generator
+    class: HookGenerator
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: hook
+    avg_cost_usd: 0
+    avg_latency_sec: 5
+    fallback: null
+    description: "Gera hooks virais otimizados"
+
+  - name: caption_writer
+    module: skills.content.caption_writer
+    class: CaptionWriter
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: caption
+    avg_cost_usd: 0
+    avg_latency_sec: 5
+    fallback: null
+    description: "Escreve legendas por plataforma"
+
+  - name: script_writer
+    module: skills.content.script_writer
+    class: ScriptWriter
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: roteiro_completo
+    avg_cost_usd: 0
+    avg_latency_sec: 15
+    fallback: null
+    description: "Gera roteiros de 30s a 15min"
+
+  - name: content_adapter
+    module: skills.content.adapter
+    class: Adapter
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: caption
+    avg_cost_usd: 0
+    avg_latency_sec: 5
+    fallback: null
+    description: "Adapta conteúdo por plataforma"
+
+  - name: carousel_generator
+    module: skills.image.carousel
+    class: Carousel
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: design
+    avg_cost_usd: 0
+    avg_latency_sec: 20
+    fallback: null
+    description: "Gera carrossel completo HTML→PNG"
+
+  - name: footage_finder
+    module: skills.footage.finder
+    class: FootageFinder
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: download
+    avg_cost_usd: 0
+    avg_latency_sec: 20
+    fallback: null
+    description: "Busca B-roll via Pexels/yt-dlp"
+
+  - name: publisher
+    module: skills.publishing.publisher
+    class: Publisher
+    tier: core
+    lifecycle: beta
+    needs_gpu: false
+    task_type: publicacao
+    avg_cost_usd: 0
+    avg_latency_sec: 10
+    fallback: null
+    description: "Publica via Postiz/APIs oficiais"
+
+  - name: repost_cataloger
+    module: skills.repost.cataloger
+    class: Cataloger
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: analise
+    avg_cost_usd: 0
+    avg_latency_sec: 15
+    fallback: null
+    description: "Cataloga vídeos com viral score"
+
+  - name: trends_discovery
+    module: skills.trends.discovery
+    class: TrendsDiscovery
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: analise
+    avg_cost_usd: 0
+    avg_latency_sec: 30
+    fallback: null
+    description: "Descobre tendências via PyTrends + YouTube API"
+
+  - name: humanizer
+    module: skills.content.humanizer
+    class: Humanizer
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: caption
+    avg_cost_usd: 0
+    avg_latency_sec: 5
+    fallback: null
+    description: "Remove cara de IA do texto"
+
+  # ===== TIER 2: STRATEGY (beta) =====
+  - name: ideia_multiformato
+    module: skills.strategy.ideia_multiformato
+    class: IdeiaMultiformato
+    tier: strategy
+    lifecycle: beta
+    needs_gpu: false
+    task_type: roteiro_completo
+    avg_cost_usd: 0.02
+    avg_latency_sec: 30
+    fallback: null
+    description: "1 tema → 10 ativos (YT, shorts, carrossel, threads, CTAs)"
+    composes: [hook_generator, script_writer, caption_writer, carousel_generator]
+
+  - name: youtube_para_ecossistema
+    module: skills.strategy.youtube_para_ecossistema
+    class: YouTubeParaEcossistema
+    tier: strategy
+    lifecycle: beta
+    needs_gpu: false
+    task_type: roteiro_completo
+    avg_cost_usd: 0.05
+    avg_latency_sec: 300
+    fallback: null
+    description: "1 vídeo YT → ecossistema completo"
+    composes: [video_download, transcriber, clip_cutter, short_creator, carousel_generator, caption_writer, publisher]
+
+  - name: reaproveitamento_total
+    module: skills.strategy.reaproveitamento_total
+    class: ReaproveitamentoTotal
+    tier: strategy
+    lifecycle: beta
+    needs_gpu: false
+    task_type: roteiro_completo
+    avg_cost_usd: 0.03
+    avg_latency_sec: 60
+    fallback: null
+    description: "Qualquer ativo → múltiplos formatos"
+    composes: [transcriber, script_writer, carousel_generator, caption_writer]
+
+  - name: brief_campanha_30dias
+    module: skills.strategy.brief_campanha
+    class: BriefCampanha
+    tier: strategy
+    lifecycle: beta
+    needs_gpu: false
+    task_type: roteiro_completo
+    avg_cost_usd: 0.02
+    avg_latency_sec: 30
+    fallback: null
+    description: "Plano de conteúdo de 30 dias"
+
+  - name: calendario_editorial
+    module: skills.strategy.calendario_editorial
+    class: CalendarioEditorial
+    tier: strategy
+    lifecycle: beta
+    needs_gpu: false
+    task_type: analise
+    avg_cost_usd: 0.01
+    avg_latency_sec: 15
+    fallback: null
+    description: "Calendário consolidado multi-plataforma"
+
+  - name: short_faceless_1_clique
+    module: skills.strategy.short_faceless
+    class: ShortFaceless1Clique
+    tier: strategy
+    lifecycle: beta
+    needs_gpu: optional
+    task_type: roteiro_completo
+    avg_cost_usd: 0.03
+    avg_latency_sec: 120
+    fallback: null
+    description: "Tema → short faceless pronto (roteiro+TTS+footage+legenda)"
+    composes: [script_writer, tts_narrator, footage_finder, composer, subtitler]
+
+  # ===== TIER 3: EXPANSION (experimental) =====
+  - name: performance_recorder
+    module: skills.analytics.performance_recorder
+    class: PerformanceRecorder
+    tier: expansion
+    lifecycle: experimental
+    needs_gpu: false
+    task_type: analise
+    avg_cost_usd: 0
+    avg_latency_sec: 30
+    description: "Sincroniza métricas IG/TikTok/YT em Supabase"
+
+  - name: insights_performance
+    module: skills.analytics.insights_performance
+    class: InsightsPerformance
+    tier: expansion
+    lifecycle: experimental
+    needs_gpu: false
+    task_type: analise_profunda
+    avg_cost_usd: 0.01
+    avg_latency_sec: 20
+    description: "Por que funcionou / por que flopou"
+
+  - name: scan_concorrentes
+    module: skills.strategy.scan_concorrentes
+    class: ScanConcorrentes
+    tier: expansion
+    lifecycle: experimental
+    needs_gpu: false
+    task_type: analise
+    avg_cost_usd: 0
+    avg_latency_sec: 60
+    description: "Analisa canais concorrentes"
+
+  - name: tts_premium
+    module: skills.tts.premium
+    class: TTSPremium
+    tier: expansion
+    lifecycle: experimental
+    needs_gpu: true
+    task_type: tts
+    avg_cost_usd: 0.05
+    avg_latency_sec: 30
+    fallback: tts_narrator
+    description: "TTS premium com clonagem (Zonos/Fish-Speech)"
+
+  # ===== TIER META =====
+  - name: skill_factory
+    module: skills.meta.skill_factory
+    class: SkillFactory
+    tier: meta
+    lifecycle: production
+    needs_gpu: false
+    task_type: roteiro_completo
+    avg_cost_usd: 0.02
+    avg_latency_sec: 20
+    description: "Meta-skill que cria novas skills sob demanda"
+
+  - name: auto_skill_creator
+    module: skills.meta.auto_skill_creator
+    class: AutoSkillCreator
+    tier: meta
+    lifecycle: experimental
+    needs_gpu: false
+    task_type: analise_profunda
+    avg_cost_usd: 0.02
+    avg_latency_sec: 30
+    description: "Detecta padrões e propõe skills novas"
+
+  - name: healthcheck
+    module: skills.meta.healthcheck
+    class: HealthCheck
+    tier: meta
+    lifecycle: production
+    needs_gpu: false
+    task_type: analise
+    avg_cost_usd: 0
+    avg_latency_sec: 10
+    description: "Testa saúde dos serviços e skills"
+
+  # ===== 8 NOVAS SKILLS — FECHAMENTO DO TIME =====
+  - name: creative_director
+    module: skills.strategy.creative_director
+    class: CreativeDirector
+    tier: strategy
+    lifecycle: production
+    needs_gpu: false
+    task_type: analise_profunda
+    avg_cost_usd: 0.003
+    avg_latency_sec: 8
+    fallback: null
+    description: "Define conceito visual e briefing criativo por campanha"
+
+  - name: project_manager
+    module: skills.strategy.project_manager
+    class: ProjectManager
+    tier: strategy
+    lifecycle: production
+    needs_gpu: false
+    task_type: analise
+    avg_cost_usd: 0.001
+    avg_latency_sec: 5
+    fallback: null
+    description: "Monitora prazos, jobs atrasados, skills degradadas, slots vazios"
+
+  - name: ceo_assistant
+    module: skills.strategy.ceo_assistant
+    class: CeoAssistant
+    tier: strategy
+    lifecycle: production
+    needs_gpu: false
+    task_type: resumo
+    avg_cost_usd: 0.004
+    avg_latency_sec: 10
+    fallback: daily_briefing
+    description: "Resumo proativo diário: briefing + PM + trends + recomendações"
+
+  - name: motion_effects
+    module: skills.video.motion_effects
+    class: MotionEffects
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: edicao
+    avg_cost_usd: 0
+    avg_latency_sec: 20
+    fallback: null
+    description: "Zoom, pan, ken burns, fade, speed ramp via FFmpeg"
+
+  - name: ad_booster
+    module: skills.publishing.ad_booster
+    class: AdBooster
+    tier: strategy
+    lifecycle: experimental
+    needs_gpu: false
+    task_type: analise
+    avg_cost_usd: 0.002
+    avg_latency_sec: 8
+    fallback: null
+    description: "Recomenda posts para impulsionar baseado em performance orgânica"
+
+  - name: seo_optimizer
+    module: skills.content.seo_optimizer
+    class: SeoOptimizer
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: hashtag
+    avg_cost_usd: 0.001
+    avg_latency_sec: 4
+    fallback: null
+    description: "Otimiza hashtags, SEO e meta por plataforma"
+
+  - name: comment_responder
+    module: skills.publishing.comment_responder
+    class: CommentResponder
+    tier: strategy
+    lifecycle: experimental
+    needs_gpu: false
+    task_type: caption
+    avg_cost_usd: 0.001
+    avg_latency_sec: 3
+    fallback: null
+    description: "Gera respostas para comentários no tom da marca Família Tigre"
+
+  - name: audio_enhancer
+    module: skills.audio.audio_enhancer
+    class: AudioEnhancer
+    tier: core
+    lifecycle: production
+    needs_gpu: false
+    task_type: edicao
+    avg_cost_usd: 0
+    avg_latency_sec: 15
+    fallback: null
+    description: "Normaliza volume, remove ruído, equaliza voz via FFmpeg"

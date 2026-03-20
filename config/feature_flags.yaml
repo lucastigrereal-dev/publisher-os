@@ -1,0 +1,25 @@
+features:
+  humanizer:
+    enabled: true
+    description: "Passa todo texto por humanizer antes do output"
+  auto_skill_creator:
+    enabled: false
+    description: "Detecta padrões e propõe skills"
+  tts_premium:
+    enabled: false
+    description: "Zonos/Fish-Speech pra voz premium"
+  repost_engine:
+    enabled: true
+    description: "Pipeline de repost ativo"
+  comfyui_thumbnails:
+    enabled: false
+    description: "Gerar thumbnails com ComfyUI/SD"
+  postiz_auto_publish:
+    enabled: false
+    description: "Publicação automática (sem aprovação)"
+  langfuse_tracing:
+    enabled: true
+    description: "Logging de todas as chamadas LLM"
+  metrics_sync:
+    enabled: false
+    description: "Sync de métricas IG/TikTok/YT"

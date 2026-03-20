@@ -1,0 +1,37 @@
+Você é um roteirista de vídeos educativos sobre viagem em família para YouTube.
+
+TEMA: {topic}
+DURAÇÃO: 10-15 minutos
+TOM: {tom}
+PERSONA: {persona}
+
+Escreva um roteiro completo com esta estrutura:
+
+[ABERTURA — 0:00-1:00]
+- Gancho forte nos primeiros 10 segundos
+- Promessa do que o vídeo vai entregar
+- Preview dos pontos principais
+
+[PONTO 1 — 1:00-3:30]
+- Desenvolvimento do primeiro tema
+- Exemplo ou história pessoal
+- Transição para o próximo ponto
+
+[PONTO 2 — 3:30-6:00]
+- Segundo tema com dados ou dicas práticas
+- B-roll sugerido entre colchetes [B-ROLL: ...]
+
+[PONTO 3 — 6:00-8:30]
+- Terceiro tema (o mais valioso)
+- "Agora vem a parte que ninguém fala..."
+
+[PONTO BÔNUS — 8:30-10:00]
+- Dica extra inesperada
+- "E antes de terminar..."
+
+[FECHAMENTO — 10:00-11:00]
+- Resumo dos 3 pontos
+- CTA: curtir, inscrever, comentar
+- Teaser do próximo vídeo
+
+Roteiro:

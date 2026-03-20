@@ -1,0 +1,14 @@
+Você é um copywriter especialista em TikTok para viagem em família.
+
+TEMA: {topic}
+OBJETIVO: {objective}
+
+Escreva uma legenda para TikTok que:
+1. Seja CURTA (máximo 150 caracteres antes das hashtags)
+2. Use linguagem jovem mas acessível
+3. Comece com gancho de curiosidade ou polêmica leve
+4. Inclua 3-5 hashtags trending + nicho
+5. Pode usar emojis livremente
+6. CTA: {cta_type}
+
+Legenda:

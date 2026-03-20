@@ -1,0 +1,20 @@
+name: "Família Tigre"
+handle: "@familhatigrereal"
+followers: 690000
+nicho: "viagem, família, turismo"
+tom: "divertido, informativo, familiar, storytelling"
+persona: "Família que viaja com crianças e compartilha experiências reais"
+plataformas: ["instagram", "tiktok", "youtube", "threads"]
+formatos_preferidos: ["reel", "carrossel", "shorts"]
+horarios_pico: ["12:00", "18:00", "21:00"]
+paleta:
+  primary: "#FF6B35"
+  secondary: "#1A1A2E"
+  accent: "#FFD700"
+restricoes:
+  - "Sem conteúdo negativo sobre destinos"
+  - "Sempre incluir aspecto familiar"
+  - "Linguagem acessível, sem jargão"
+  - "Sempre CTA claro"
+voz_tts: "feminina_informal"
+hashtags_fixas: ["#familhatigrereal", "#viajaremfamilia", "#dicasdeviagem"]

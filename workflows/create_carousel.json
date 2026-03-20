@@ -1,0 +1,33 @@
+{
+  "name": "Tema → Carrossel Instagram",
+  "description": "Workflow n8n para criar carrosséis visuais a partir de um tema.",
+  "version": "2.0.0",
+  "trigger": {
+    "type": "webhook",
+    "path": "/webhook/create-carousel",
+    "method": "POST"
+  },
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": {
+        "path": "create-carousel"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Criar Job na API",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "http://publisher-core:8000/jobs",
+        "body": {
+          "mission": "carousel",
+          "topic": "={{$json.topic}}"
+        }
+      }
+    }
+  ]
+}

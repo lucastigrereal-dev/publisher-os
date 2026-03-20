@@ -1,0 +1,35 @@
+{
+  "name": "Produção Completa End-to-End",
+  "description": "Workflow n8n para produção completa: pesquisa → roteiro → vídeo → publicação.",
+  "version": "2.0.0",
+  "trigger": {
+    "type": "webhook",
+    "path": "/webhook/full-production",
+    "method": "POST"
+  },
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": {"path": "full-production"}
+    },
+    {
+      "id": "2",
+      "name": "Criar Job na API",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "http://publisher-core:8000/jobs",
+        "body": {
+          "mission": "full-production",
+          "topic": "={{$json.topic}}",
+          "params": {
+            "platforms": "={{$json.platforms || ['instagram', 'youtube', 'tiktok']}}",
+            "num_reels": "={{$json.num_reels || 1}}"
+          }
+        }
+      }
+    }
+  ]
+}

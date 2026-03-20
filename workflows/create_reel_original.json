@@ -1,0 +1,36 @@
+{
+  "name": "Tema → Reels Originais",
+  "description": "Workflow n8n para criar reels originais do zero a partir de um tema.",
+  "version": "2.0.0",
+  "trigger": {
+    "type": "webhook",
+    "path": "/webhook/create-reel-original",
+    "method": "POST"
+  },
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": {
+        "path": "create-reel-original"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Criar Job na API",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "http://publisher-core:8000/jobs",
+        "body": {
+          "mission": "reel-from-scratch",
+          "topic": "={{$json.topic}}",
+          "params": {
+            "num_reels": "={{$json.num_reels || 3}}"
+          }
+        }
+      }
+    }
+  ]
+}

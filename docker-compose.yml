@@ -1,0 +1,407 @@
+version: '3.9'
+
+# PROFILES:
+# docker-compose up                        → core only (FastAPI, Redis, Supabase, LiteLLM, n8n)
+# docker-compose --profile ai up           → + Ollama
+# docker-compose --profile memory up       → + Qdrant
+# docker-compose --profile monitoring up   → + Langfuse stack
+# docker-compose --profile storage up      → + MinIO
+# docker-compose --profile debug up        → + OpenWebUI
+# docker-compose --profile full up         → tudo acima
+
+services:
+  # --- Camada 1: Interface / Comando ---
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    profiles: ["debug", "full"]
+    ports:
+      - "3100:8080"
+    environment:
+      - OPENAI_API_BASE_URL=http://litellm:4000
+      - OPENAI_API_KEY=${LITELLM_MASTER_KEY:-sk-publisher-os}
+    volumes:
+      - open_webui_data:/app/backend/data
+    depends_on:
+      - litellm
+    restart: unless-stopped
+    networks:
+      - publisher-net
+
+  # --- Camada 2: LLM Gateway / Roteamento ---
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    ports:
+      - "4002:4000"
+    volumes:
+      - ./core/gateway/config.yaml:/app/config.yaml
+    env_file: .env
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    networks:
+      - publisher-net
+
+  # --- Camada 3: Orquestração / Agentes ---
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_ENV=production
+    volumes:
+      - n8n_data:/home/node/.n8n
+    env_file: .env
+    networks:
+      - publisher-net
+
+  # --- Camada 4: Memória / Banco de Dados / Vetor ---
+  redis:
+    image: redis:latest
+    ports:
+      - "6382:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - publisher-net
+
+  qdrant:
+    image: qdrant/qdrant
+    profiles: ["memory", "full"]
+    ports:
+      - "6333:6333"
+      - "6334:6334" # gRPC
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks:
+      - publisher-net
+
+  minio:
+    image: minio/minio
+    profiles: ["storage", "full"]
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    networks:
+      - publisher-net
+
+  supabase-db:
+    image: supabase/postgres:15.1.0.14
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_PASSWORD: ${SUPABASE_DB_PASSWORD}
+    volumes:
+      - supabase_db_data:/var/lib/postgresql/data
+    networks:
+      - publisher-net
+
+  supabase-studio:
+    image: supabase/studio:20240301
+    ports:
+      - "54321:54321"
+    environment:
+      SUPABASE_URL: http://supabase-db:5432
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+    depends_on:
+      - supabase-db
+    networks:
+      - publisher-net
+
+  # --- LLM Local / Embeddings ---
+  ollama:
+    image: ollama/ollama
+    profiles: ["ai", "full"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - publisher-net
+
+  # --- Observabilidade / Tracing (Langfuse) ---
+  langfuse-db:
+    image: postgres:15
+    profiles: ["monitoring", "full"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - langfuse_db_data:/var/lib/postgresql/data
+    networks:
+      - publisher-net
+
+  langfuse-server:
+    image: langfuse/langfuse
+    profiles: ["monitoring", "full"]
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@langfuse-db:5432/${POSTGRES_DB}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      NEXTAUTH_URL: http://localhost:3000
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
+    depends_on:
+      - langfuse-db
+    networks:
+      - publisher-net
+
+  langfuse-worker:
+    image: langfuse/langfuse-worker
+    profiles: ["monitoring", "full"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@langfuse-db:5432/${POSTGRES_DB}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
+      REDIS_HOST: redis
+    depends_on:
+      - langfuse-db
+      - redis
+    networks:
+      - publisher-net
+
+  # --- Business Intelligence / Dashboards ---
+  metabase:
+    image: metabase/metabase
+    ports:
+      - "3001:3000"
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_DBNAME: ${METABASE_DB_NAME}
+      MB_DB_PORT: 5432
+      MB_DB_USER: ${METABASE_DB_USER}
+      MB_DB_PASS: ${METABASE_DB_PASSWORD}
+      MB_DB_HOST: metabase-db
+    volumes:
+      - metabase_data:/metabase-data
+    depends_on:
+      - metabase-db
+    networks:
+      - publisher-net
+
+  metabase-db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: ${METABASE_DB_NAME}
+      POSTGRES_USER: ${METABASE_DB_USER}
+      POSTGRES_PASSWORD: ${METABASE_DB_PASSWORD}
+    volumes:
+      - metabase_db_data:/var/lib/postgresql/data
+    networks:
+      - publisher-net
+
+  # --- Core do Publisher OS ---
+  publisher-core:
+    build:
+      context: .
+      dockerfile: ./core/api/Dockerfile
+    volumes:
+      - .:/app
+      - ./storage:/app/storage
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+      - litellm
+      - supabase-db
+    networks:
+      - publisher-net
+
+  # --- Camada 7: Geração de Conteúdo / Design ---
+  comfyui:
+    image: comfyui/comfyui
+    ports:
+      - "8188:8188"
+    volumes:
+      - comfyui_data:/comfyui/output
+      - comfyui_models:/comfyui/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - publisher-net
+
+  # --- Camada 6: Vídeo / Edição ---
+  stable-video-diffusion:
+    image: mnb3000/runpod-stable-video-diffusion:svd-xt
+    ports:
+      - "8501:8501"
+    volumes:
+      - stable_video_diffusion_data:/workspace
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - publisher-net
+
+  animate-anyone:
+    image: ochidi1/moore-animate-anyone:latest
+    ports:
+      - "8502:8502"
+    volumes:
+      - animate_anyone_data:/app
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - publisher-net
+
+  coqui-tts:
+    image: aldhaheri/coqui-tts
+    ports:
+      - "8505:5002"
+    volumes:
+      - coqui_tts_data:/root/.local/share/tts
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - publisher-net
+
+  voicecraft:
+    image: pselvana/voicecrafter
+    ports:
+      - "8506:7860"
+    volumes:
+      - voicecraft_data:/app/VoiceCrafter
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - publisher-net
+
+  # --- IA Multimodal ---
+  llava:
+    image: johanneskiesel/llava:1.6
+    ports:
+      - "8503:8503"
+    volumes:
+      - llava_data:/app/llava
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - publisher-net
+
+  open-interpreter:
+    image: nwiizo/open-interpreter-docker:latest
+    ports:
+      - "8504:8504"
+    volumes:
+      - open_interpreter_data:/app/open-interpreter
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - publisher-net
+
+  # --- Opcionais ---
+  localai:
+    image: localai/localai
+    ports:
+      - "8081:8080"
+    volumes:
+      - localai_data:/app/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - publisher-net
+
+  postiz:
+    image: ghcr.io/gitroomhq/postiz-app:latest
+    container_name: postiz
+    ports:
+      - "4200:3000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:${SUPABASE_DB_PASSWORD}@supabase-db:5432/postiz
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      - postiz_data:/app/data
+    depends_on:
+      - supabase-db
+      - redis
+    restart: unless-stopped
+    networks:
+      - publisher-net
+
+volumes:
+  open_webui_data:
+  n8n_data:
+  redis_data:
+  qdrant_data:
+  minio_data:
+  ollama_data:
+  langfuse_db_data:
+  metabase_data:
+  metabase_db_data:
+  supabase_db_data:
+  stable_video_diffusion_data:
+  animate_anyone_data:
+  llava_data:
+  open_interpreter_data:
+  coqui_tts_data:
+  voicecraft_data:
+  localai_data:
+  comfyui_data:
+  comfyui_models:
+  postiz_data:
+
+networks:
+  publisher-net:
+    driver: bridge

@@ -1,0 +1,45 @@
+active_mode: LOW_COST
+daily_budget_usd: 1.0
+modes:
+  BALANCED:
+    allow_cloud: true
+    default_model: cloud-cheap
+    description: DeepSeek primeiro, Haiku quando precisa
+    fallback: cloud-fast
+    max_cloud_cost_per_job: 0.05
+  LOW_COST:
+    allow_cloud: false
+    default_model: local-fast
+    description: Qwen local (R$0), DeepSeek como fallback
+    fallback: cloud-cheap
+  PREMIUM:
+    allow_cloud: true
+    default_model: cloud-strong
+    description: Claude Sonnet direto, Haiku fallback
+    fallback: cloud-fast
+routing_rules:
+  easy:
+    preferred_model: local-fast
+    tasks:
+    - hashtag
+    - caption
+    - hook
+    - resumo
+    - legenda
+    - tts
+    - download
+  hard:
+    preferred_model: cloud-strong
+    tasks:
+    - roteiro_completo
+    - storytelling
+    - analise_profunda
+    - arquitetura
+  medium:
+    preferred_model: cloud-cheap
+    tasks:
+    - roteiro_curto
+    - carrossel
+    - adaptacao
+    - analise
+    - design

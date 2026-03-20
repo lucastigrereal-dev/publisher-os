@@ -1,0 +1,72 @@
+model_list:
+  # ══ LOCAL GRÁTIS (95% do uso) ══
+  - model_name: "local-fast"
+    litellm_params:
+      model: "ollama/qwen2.5:7b"
+      api_base: "http://ollama:11434"
+      timeout: 120
+
+  # ══ CLOUD BARATO via OpenRouter ══
+  - model_name: "cloud-cheap"
+    litellm_params:
+      model: "openrouter/deepseek/deepseek-chat-v3-0324"
+      api_key: "os.environ/OPENROUTER_API_KEY"
+      api_base: "https://openrouter.ai/api/v1"
+      timeout: 60
+
+  - model_name: "cloud-fast"
+    litellm_params:
+      model: "openrouter/meta-llama/llama-3.3-70b-instruct"
+      api_key: "os.environ/OPENROUTER_API_KEY"
+      api_base: "https://openrouter.ai/api/v1"
+      timeout: 60
+
+  # ══ CLOUD INTELIGENTE via OpenRouter ══
+  - model_name: "cloud-strong"
+    litellm_params:
+      model: "openrouter/anthropic/claude-sonnet-4"
+      api_key: "os.environ/OPENROUTER_API_KEY"
+      api_base: "https://openrouter.ai/api/v1"
+      timeout: 120
+
+  - model_name: "cloud-gpt"
+    litellm_params:
+      model: "openrouter/openai/gpt-4o"
+      api_key: "os.environ/OPENROUTER_API_KEY"
+      api_base: "https://openrouter.ai/api/v1"
+      timeout: 120
+
+  - model_name: "cloud-gemini"
+    litellm_params:
+      model: "openrouter/google/gemini-2.5-pro-preview"
+      api_key: "os.environ/OPENROUTER_API_KEY"
+      api_base: "https://openrouter.ai/api/v1"
+      timeout: 120
+
+  # ══ CLOUD MÁXIMO (só emergência/planejamento) ══
+  - model_name: "cloud-max"
+    litellm_params:
+      model: "openrouter/anthropic/claude-opus-4"
+      api_key: "os.environ/OPENROUTER_API_KEY"
+      api_base: "https://openrouter.ai/api/v1"
+      timeout: 180
+
+router_settings:
+  routing_strategy: "cost-based-routing"
+  enable_pre_call_checks: true
+  allowed_fails: 3
+  cooldown_time: 60
+  num_retries: 2
+
+litellm_settings:
+  drop_params: true
+  set_verbose: false
+  fallbacks:
+    - {"local-fast": ["cloud-cheap"]}
+    - {"cloud-cheap": ["cloud-fast"]}
+    - {"cloud-fast": ["cloud-strong"]}
+    - {"cloud-strong": ["cloud-gpt"]}
+    - {"cloud-max": ["cloud-strong"]}
+
+general_settings:
+  master_key: "sk-pub-os-UwN4DEcTMMzB6SxxSaJpaj"

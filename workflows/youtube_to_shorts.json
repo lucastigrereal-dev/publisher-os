@@ -1,0 +1,55 @@
+{
+  "name": "YouTube → N Shorts",
+  "description": "Workflow n8n para transformar vídeos do YouTube em clipes verticais curtos.",
+  "version": "2.0.0",
+  "trigger": {
+    "type": "webhook",
+    "path": "/webhook/yt-to-shorts",
+    "method": "POST"
+  },
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": {
+        "path": "yt-to-shorts",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Criar Job na API",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "http://publisher-core:8000/jobs",
+        "body": {
+          "mission": "yt-to-shorts",
+          "url": "={{$json.url}}",
+          "params": {
+            "num_shorts": "={{$json.num_shorts || 3}}"
+          }
+        }
+      }
+    },
+    {
+      "id": "3",
+      "name": "Aguardar Conclusão",
+      "type": "n8n-nodes-base.wait",
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "4",
+      "name": "Notificar Conclusão",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "GET",
+        "url": "http://publisher-core:8000/jobs/={{$json.job_id}}"
+      }
+    }
+  ]
+}

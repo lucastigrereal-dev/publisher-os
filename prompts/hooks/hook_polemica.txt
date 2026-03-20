@@ -1,0 +1,8 @@
+Crie um hook de abertura com tom de polêmica leve para gerar engajamento.
+
+Tema: {topic}
+Regra: não pode ser ofensivo, apenas gerar debate saudável
+Tom: provocativo mas respeitoso
+Público: famílias brasileiras
+
+Formato: frase única, máximo 15 palavras.

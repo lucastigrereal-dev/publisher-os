@@ -1,0 +1,30 @@
+instagram:
+  api: "meta_graph"
+  max_posts_day: 100
+  formatos: ["reel", "carrossel", "post", "story"]
+  aspect_ratios:
+    reel: "9:16"
+    carrossel: "1:1"
+    post: "1:1"
+  max_caption_length: 2200
+  max_hashtags: 30
+
+tiktok:
+  api: "tiktok_content"
+  max_posts_day: 50
+  formatos: ["video"]
+  aspect_ratios:
+    video: "9:16"
+  max_caption_length: 2200
+
+youtube:
+  api: "youtube_data_v3"
+  formatos: ["shorts", "video"]
+  aspect_ratios:
+    shorts: "9:16"
+    video: "16:9"
+
+threads:
+  api: "threads_api"
+  formatos: ["post"]
+  max_caption_length: 500

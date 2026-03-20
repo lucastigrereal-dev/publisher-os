@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "jarvis-publisher-os": {
+      "command": "docker",
+      "args": ["exec", "-i", "publisher-os-publisher-core-1", "python", "-m", "intelligence.mcp.tools_server"],
+      "env": {}
+    }
+  }
+}

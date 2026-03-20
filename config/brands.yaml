@@ -1,0 +1,20 @@
+pages:
+  - name: "Família Tigre"
+    handle: "@familhatigrereal"
+    followers: 690000
+    nicho: "viagem, família, turismo"
+    tom: "divertido, informativo, familiar"
+    paleta:
+      primary: "#FF6B35"
+      secondary: "#1A1A2E"
+      accent: "#FFD700"
+    formatos_preferidos: ["reel", "carrossel"]
+    horarios_pico: ["12:00", "18:00", "21:00"]
+
+  - name: "Página 2"
+    handle: "@pagina2"
+    nicho: "destinos, curiosidades"
+    tom: "curiosidade, descoberta"
+    formatos_preferidos: ["reel", "shorts"]
+
+  # ... até 6 páginas

@@ -1,0 +1,45 @@
+# Publisher OS — Dependências Python
+
+# --- LLM Gateway / Roteamento ---
+litellm>=1.0.0
+requests>=2.31.0
+pyyaml>=6.0.1
+
+# --- Coleta / Scraping ---
+yt-dlp>=2023.11.16
+pytrends>=4.9.2
+
+# --- Vídeo / Edição ---
+faster-whisper>=0.10.0
+moviepy>=1.0.3
+ffmpeg-python>=0.2.0
+
+# --- Geração / Design ---
+instructor>=0.4.0
+outlines>=0.0.22
+Pillow>=10.1.0
+html2image>=1.1.0
+rembg[cpu]>=2.0.0 # Adicionado para remoção de fundo
+pydantic>=2.5.0 # Adicionado para Instructor e outros modelos de dados
+
+# --- Orquestração / Agentes ---
+langgraph>=0.0.10
+crewai==0.118.0
+
+# --- Pesquisa e Automação de Navegador ---
+gpt-researcher>=0.7.0 # Adicionado para pesquisa profunda
+skyvern>=0.1.0 # Adicionado para automação de navegador
+playwright>=1.40.0 # Dependência do Skyvern
+
+# --- Utilitários ---
+python-dotenv>=1.0.0
+tqdm>=4.66.1
+loguru>=0.7.2
+
+# --- ComfyUI (para interação via API) ---
+websocket-client>=1.6.1
+supabase>=2.0.0
+psycopg2-binary>=2.9
+edge-tts>=7.0
+slowapi>=0.1.9
+python-statemachine>=2.0.0

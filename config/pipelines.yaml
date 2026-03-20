@@ -1,0 +1,25 @@
+youtube_to_shorts:
+  steps: ["download", "transcribe", "detect_highlights", "clip", "subtitle", "compose", "register"]
+  default_num_shorts: 5
+  output_format: "mp4"
+  aspect_ratio: "9:16"
+
+carousel:
+  steps: ["generate_structure", "render_html", "convert_png", "compose_brand", "generate_caption"]
+  default_num_slides: 10
+  output_format: "png"
+  template: "clean"
+
+copy_multiplatform:
+  steps: ["research", "script", "derive_hook", "derive_caption", "derive_cta", "adapt_platforms"]
+  output_format: "json"
+  platforms: ["instagram", "tiktok", "youtube", "threads"]
+
+reel_original:
+  steps: ["research", "script", "tts", "footage", "compose", "subtitle", "music", "brand", "render"]
+  default_duration: 30
+  output_format: "mp4"
+
+repost:
+  steps: ["download", "catalog", "score", "adapt", "brand", "schedule"]
+  min_viral_score: 7
