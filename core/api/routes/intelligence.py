@@ -70,7 +70,7 @@ async def get_suggestions(q: str = Query(default="", min_length=0)):
 
     try:
         resp = completion(
-            model="openai/local-fast",
+            model="openai/cloud-cheap",
             api_base=PROXY_BASE,
             api_key=PROXY_KEY,
             messages=[

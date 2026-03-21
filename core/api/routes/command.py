@@ -101,7 +101,7 @@ class CommandResponse(BaseModel):
 def parse_single(text: str) -> list[dict]:
     """Parseia um unico comando via LLM."""
     resp = completion(
-        model="openai/local-fast",
+        model="openai/cloud-cheap",
         api_base=PROXY_BASE,
         api_key=PROXY_KEY,
         messages=[
