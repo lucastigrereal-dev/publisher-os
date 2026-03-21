@@ -53,7 +53,7 @@ Responda APENAS com JSON válido, sem markdown."""
 
 class SkillFactory:
     def __init__(self):
-        self.model = "openai/local-fast"
+        self.model = "ollama/qwen2.5:7b"
 
     def create_skill(self, descricao: str, categoria: str = "",
                      pode_gpu: bool = False, custo: str = "balanced",
@@ -76,8 +76,7 @@ Gere o JSON completo da skill."""
         try:
             response = completion(
                 model=self.model,
-                api_base=PROXY_BASE,
-                api_key=PROXY_KEY,
+                api_base="http://ollama:11434",
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": user_prompt}

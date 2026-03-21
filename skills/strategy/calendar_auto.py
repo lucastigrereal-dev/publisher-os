@@ -61,9 +61,8 @@ Gere entre 14-21 posts no total."""
 
         try:
             resp = completion(
-                model="openai/local-fast",
-                api_base=PROXY_BASE,
-                api_key=PROXY_KEY,
+                model="ollama/qwen2.5:7b",
+                api_base="http://ollama:11434",
                 messages=[
                     {"role": "system", "content": "Estrategista de conteudo. Responda APENAS JSON valido."},
                     {"role": "user", "content": prompt},

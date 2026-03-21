@@ -5,10 +5,13 @@ class HookGenerator:
     def __init__(self):
         pass
 
-    def generate_hook(self, topic: str, hook_type: str = "curiosity") -> str:
+    def generate_hook(self, topic: str, hook_type: str = "curiosidade") -> str:
         prompt_path = f"./prompts/hooks/hook_{hook_type}.txt"
         if not os.path.exists(prompt_path):
-            return f"Erro: Prompt para hook_type ", hook_type, " não encontrado."
+            # Fallback to viagem (most generic)
+            prompt_path = "./prompts/hooks/hook_viagem.txt"
+        if not os.path.exists(prompt_path):
+            return f"Erro: Nenhum prompt de hook encontrado."
 
         with open(prompt_path, "r", encoding="utf-8") as f:
             prompt_template = f.read()

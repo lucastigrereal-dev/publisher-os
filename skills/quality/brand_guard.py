@@ -96,9 +96,8 @@ class BrandGuard:
         # LLM check
         try:
             resp = completion(
-                model="openai/local-fast",
-                api_base=PROXY_BASE,
-                api_key=PROXY_KEY,
+                model="ollama/qwen2.5:7b",
+                api_base="http://ollama:11434",
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": f"Tipo: {content_type}\n\nTexto:\n{text[:1500]}"},

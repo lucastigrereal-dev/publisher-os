@@ -84,9 +84,8 @@ Data: {datetime.now().strftime('%d/%m/%Y %H:%M')}"""
         # 4. LLM briefing
         try:
             resp = completion(
-                model="openai/local-fast",
-                api_base=PROXY_BASE,
-                api_key=PROXY_KEY,
+                model="ollama/qwen2.5:7b",
+                api_base="http://ollama:11434",
                 messages=[
                     {"role": "system", "content": "Voce e o JARVIS, assistente de producao de conteudo. Gere um briefing matinal de 200 palavras com 5 bullets sobre: jobs realizados, outputs prontos, gargalos, sugestoes pro dia. Tom: direto, pratico, motivacional. PT-BR."},
                     {"role": "user", "content": context},

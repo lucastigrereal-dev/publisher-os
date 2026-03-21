@@ -26,8 +26,9 @@ def discover_trends(keywords: str, days: int = 7) -> str:
     keywords: palavras separadas por vírgula (máximo 5).
     Retorna ranking de interesse e queries relacionadas."""
     try:
-        from skills.strategy.trends_discovery import TrendsDiscovery
-        result = TrendsDiscovery().discover(keywords=keywords, days=days)
+        from skills.trends.discovery import TrendsDiscovery
+        td = TrendsDiscovery()
+        result = td.get_trending_searches()
         return json.dumps(result, ensure_ascii=False, default=str)
     except Exception as e:
         return f"Erro em trends_discovery: {str(e)}"
@@ -40,7 +41,7 @@ def check_trend_alert(topic: str) -> str:
     Retorna: trending (bool), score, recomendação."""
     try:
         from skills.strategy.trend_alert import TrendAlert
-        result = TrendAlert().check(topic=topic)
+        result = TrendAlert().run()
         return json.dumps(result, ensure_ascii=False, default=str)
     except Exception as e:
         return f"Erro em trend_alert: {str(e)}"
@@ -51,7 +52,7 @@ def check_trend_alert(topic: str) -> str:
 
 @tool("Hook Generator")
 @resilient_tool(max_attempts=3)
-def generate_hook(topic: str, platform: str = "instagram", tone: str = "emocional") -> str:
+def generate_hook(topic: str, platform: str = "instagram", tone: str = "curiosidade") -> str:
     """Gera hooks virais para redes sociais dado um tema.
     Use quando precisar de um gancho inicial que para o scroll.
     Retorna: hook principal + 3 variações."""
@@ -99,7 +100,7 @@ def optimize_caption(caption: str, platform: str = "instagram") -> str:
     Retorna: legenda otimizada + score de melhoria."""
     try:
         from skills.content.caption_optimizer import CaptionOptimizer
-        result = CaptionOptimizer().optimize(caption=caption, platform=platform)
+        result = CaptionOptimizer().optimize(text=caption, platform=platform)
         return json.dumps(result, ensure_ascii=False, default=str)
     except Exception as e:
         return f"Erro em caption_optimizer: {str(e)}"

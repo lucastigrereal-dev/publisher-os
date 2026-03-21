@@ -5,10 +5,12 @@ class CaptionWriter:
     def __init__(self):
         pass
 
-    def write_caption(self, topic: str, platform: str) -> str:
+    def write_caption(self, topic: str, platform: str = "instagram") -> str:
         prompt_path = f"./prompts/captions/caption_{platform}.txt"
         if not os.path.exists(prompt_path):
-            return f"Erro: Prompt para plataforma ", platform, " não encontrado."
+            prompt_path = "./prompts/captions/caption_instagram.txt"
+        if not os.path.exists(prompt_path):
+            return f"Erro: Nenhum prompt de caption encontrado."
 
         with open(prompt_path, "r", encoding="utf-8") as f:
             prompt_template = f.read()

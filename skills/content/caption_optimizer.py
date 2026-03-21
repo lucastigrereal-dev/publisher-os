@@ -79,9 +79,8 @@ Retorne APENAS o JSON, sem markdown."""
 
         try:
             resp = completion(
-                model="openai/local-fast",
-                api_base=PROXY_BASE,
-                api_key=PROXY_KEY,
+                model="ollama/qwen2.5:7b",
+                api_base="http://ollama:11434",
                 messages=[
                     {"role": "system", "content": "Voce e especialista em copywriting para redes sociais brasileiras de viagem/familia. Retorne apenas JSON valido."},
                     {"role": "user", "content": f"Texto original:\n{text[:1000]}\n\n{prompt}"},

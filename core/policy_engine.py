@@ -29,6 +29,15 @@ class PolicyEngine:
     def get_mode(self) -> dict:
         return self.models_config.get("modes", {}).get(self.active_mode, {})
 
+    # Map abstract model names to real LiteLLM-routable model names
+    MODEL_MAP = {
+        "local-fast": "cloud-cheap",
+        "local-strong": "cloud-cheap",
+        "cloud-cheap": "cloud-cheap",
+        "cloud-strong": "cloud-strong",
+        "cloud-fast": "cloud-cheap",
+    }
+
     def choose_model(self, task_type: str, force_mode: Optional[str] = None) -> str:
         mode_name = force_mode or self.active_mode
         mode = self.models_config.get("modes", {}).get(mode_name, {})
@@ -42,12 +51,16 @@ class PolicyEngine:
         ])
 
         if task_type in easy_tasks:
-            return mode.get("default_model", "local-fast")
+            raw = mode.get("default_model", "local-fast")
         elif task_type in hard_tasks:
             if mode.get("allow_cloud", False):
-                return "cloud-strong"
-            return mode.get("fallback", mode.get("default_model", "local-strong"))
-        return mode.get("default_model", "local-strong")
+                raw = "cloud-strong"
+            else:
+                raw = mode.get("fallback", mode.get("default_model", "local-strong"))
+        else:
+            raw = mode.get("default_model", "local-strong")
+
+        return self.MODEL_MAP.get(raw, "cloud-cheap")
 
     def is_skill_available(self, skill_name: str) -> bool:
         skills = self.registry.get("skills", [])

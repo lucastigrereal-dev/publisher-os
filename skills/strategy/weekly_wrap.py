@@ -67,9 +67,8 @@ class WeeklyWrap:
 
         try:
             resp = completion(
-                model="openai/local-fast",
-                api_base=PROXY_BASE,
-                api_key=PROXY_KEY,
+                model="ollama/qwen2.5:7b",
+                api_base="http://ollama:11434",
                 messages=[
                     {"role": "system", "content": "Voce e o JARVIS. Gere um resumo semanal em 100 palavras com: conquistas, numeros chave, e 1 desafio pro proximo ciclo. Tom: motivacional, direto. PT-BR. Use numeros especificos."},
                     {"role": "user", "content": context},

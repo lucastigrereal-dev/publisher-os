@@ -17,10 +17,10 @@ logger = logging.getLogger("publisher-os-script-writer")
 class ScriptWriter:
     """Motor de geração de roteiros, textos e detecção de momentos chave utilizando LLMs."""
     
-    def __init__(self, model="openai/local-fast", api_key=None, base_url=None):
+    def __init__(self, model="ollama/qwen2.5:7b", api_key=None, base_url=None):
         self.model = model
         self.api_key = api_key or os.environ.get("LITELLM_MASTER_KEY", "sk-publisher-os")
-        self.base_url = base_url or os.environ.get("LITELLM_PROXY_URL", "http://litellm:4000")
+        self.base_url = base_url or "http://ollama:11434"
         
         # Verificar se LiteLLM está instalado
         try:

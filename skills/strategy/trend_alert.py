@@ -80,9 +80,8 @@ def _fetch_pytrends() -> list:
 def _generate_brief(termo: str, spike_ratio: float) -> str:
     try:
         resp = completion(
-            model="openai/local-fast",
-            api_base=PROXY_BASE,
-            api_key=PROXY_KEY,
+            model="ollama/qwen2.5:7b",
+            api_base="http://ollama:11434",
             messages=[
                 {"role": "system", "content": "Voce e o JARVIS. Gere 2 frases (max 60 palavras) explicando por que o tema esta em alta e como a pagina pode aproveitar. Tom: direto, pratico. PT-BR."},
                 {"role": "user", "content": f"Tema: {termo} | Spike: {spike_ratio}x acima da media. Nicho: viagem/familia/nordeste."},
