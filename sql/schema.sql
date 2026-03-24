@@ -195,6 +195,23 @@ CREATE TABLE IF NOT EXISTS prompt_versions (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS system_config (
+  key TEXT PRIMARY KEY,
+  value TEXT,
+  description TEXT,
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS trend_signals (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  trend_name TEXT NOT NULL,
+  score DECIMAL(10,4) DEFAULT 0,
+  platform TEXT,
+  source TEXT,
+  metadata JSONB,
+  detected_at TIMESTAMPTZ DEFAULT now()
+);
+
 CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
 CREATE INDEX IF NOT EXISTS idx_jobs_created ON jobs(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_metrics_platform ON content_metrics(platform, measured_at DESC);
@@ -202,3 +219,4 @@ CREATE INDEX IF NOT EXISTS idx_calendar_date ON editorial_calendar(date, platfor
 CREATE INDEX IF NOT EXISTS idx_costs_created ON llm_costs(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_repost_status ON repost_candidates(status);
 CREATE INDEX IF NOT EXISTS idx_trends_detected ON trends(detected_at DESC);
+CREATE INDEX IF NOT EXISTS idx_trend_signals_detected ON trend_signals(detected_at DESC);

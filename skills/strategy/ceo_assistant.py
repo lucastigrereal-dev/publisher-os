@@ -25,6 +25,18 @@ def _query_db(sql: str, params=None) -> List[dict]:
         return []
 
 
+def _table_exists(table_name: str) -> bool:
+    rows = _query_db(
+        """SELECT EXISTS (
+               SELECT 1
+               FROM information_schema.tables
+               WHERE table_schema = 'public' AND table_name = %s
+           ) AS exists""",
+        (table_name,),
+    )
+    return bool(rows and rows[0].get("exists"))
+
+
 class CeoAssistant:
     def __init__(self):
         self.engine = get_engine()
@@ -60,12 +72,23 @@ class CeoAssistant:
         empty_today = sum(1 for c in calendar_today if not c.get("topic"))
 
         # 5. Trends ativos (últimos do Redis/DB)
-        trends = _query_db(
-            """SELECT trend_name, score, platform
-               FROM trend_signals
-               WHERE detected_at > now() - interval '48 hours'
-               ORDER BY score DESC LIMIT 5"""
-        )
+        if _table_exists("trend_signals"):
+            trends = _query_db(
+                """SELECT trend_name, score, platform
+                   FROM trend_signals
+                   WHERE detected_at > now() - interval '48 hours'
+                   ORDER BY score DESC LIMIT 5"""
+            )
+        else:
+            trends = _query_db(
+                """SELECT termo AS trend_name,
+                          COALESCE(relevancia, 0) AS score,
+                          plataforma AS platform
+                   FROM trends
+                   WHERE detected_at > now() - interval '48 hours'
+                   ORDER BY relevancia DESC NULLS LAST, detected_at DESC
+                   LIMIT 5"""
+            )
 
         # 6. PM status (rápido)
         try:
@@ -83,8 +106,13 @@ class CeoAssistant:
 
         # Budget %
         try:
-            budget_config = _query_db("SELECT value FROM system_config WHERE key = 'daily_budget_usd' LIMIT 1")
-            daily_budget = float((budget_config[0].get("value") or 1.0) if budget_config else 1.0)
+            if _table_exists("system_config"):
+                budget_config = _query_db(
+                    "SELECT value FROM system_config WHERE key = 'daily_budget_usd' LIMIT 1"
+                )
+                daily_budget = float((budget_config[0].get("value") or 1.0) if budget_config else 1.0)
+            else:
+                daily_budget = float(os.environ.get("DAILY_BUDGET_USD", "1.0"))
         except Exception:
             daily_budget = 1.0
         budget_pct = min(100, round((cost_total / max(daily_budget, 0.001)) * 100))
