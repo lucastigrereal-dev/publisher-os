@@ -52,6 +52,12 @@
 - performance loop totalmente conectado ao schema novo: `planned`
 - dedup por embedding: `planned`
 
+### Metrics Sync
+
+- endpoint manual `/api/v1/argos/metrics-sync`: `done`
+- armazenamento em `post_metrics`: `done`
+- coleta real de insights Instagram: `blocked_by_real_credentials`
+
 ## Immediate Next Steps
 
 1. validar o `publish-worker` em runtime com profile dedicado

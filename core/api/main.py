@@ -323,6 +323,7 @@ from intelligence.publishing.dm_automation import (
     get_dm_queue,
     get_leads,
 )
+from intelligence.publishing.instagram_metrics_sync import sync_post_metrics
 
 
 @app.get("/api/v1/postiz/status")
@@ -815,6 +816,11 @@ async def argos_publish_ops():
         )
 
     return {"items": items}
+
+
+@app.post("/api/v1/argos/metrics-sync")
+async def argos_metrics_sync(limit: int = 20):
+    return await sync_post_metrics(limit=limit)
 
 
 @app.post("/api/v1/newsletter/generate")
