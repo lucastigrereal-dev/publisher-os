@@ -35,6 +35,10 @@ playwright>=1.40.0 # Dependência do Skyvern
 python-dotenv>=1.0.0
 tqdm>=4.66.1
 loguru>=0.7.2
+redis>=5.0.1
+PyJWT>=2.8.0
+apscheduler>=3.10.4
+pytz>=2024.1
 
 # --- ComfyUI (para interação via API) ---
 websocket-client>=1.6.1

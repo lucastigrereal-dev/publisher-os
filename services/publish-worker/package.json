@@ -1,0 +1,27 @@
+{
+  "name": "argos-publish-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/worker.ts",
+    "build": "tsc",
+    "start": "node dist/worker.js"
+  },
+  "dependencies": {
+    "@hapi/boom": "^10.0.1",
+    "@trpc/server": "^11.6.0",
+    "@whiskeysockets/baileys": "^6.7.11",
+    "bullmq": "^5.35.4",
+    "drizzle-orm": "^0.40.0",
+    "jsonwebtoken": "^9.0.2",
+    "pino": "^9.6.0",
+    "postgres": "^3.4.6"
+  },
+  "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^25.5.0",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.2"
+  }
+}

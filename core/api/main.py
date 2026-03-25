@@ -1,5 +1,6 @@
 """Publisher OS — API Gateway."""
 
+from contextlib import asynccontextmanager
 import logging
 from datetime import datetime
 from fastapi import FastAPI
@@ -12,6 +13,7 @@ from core.api.routes.system import router as system_router
 from core.api.routes.events import router as events_router
 from core.api.routes.briefing import router as briefing_router
 from core.api.routes.intelligence import router as intelligence_router
+from core.cost_tracker import router as cost_tracker_router
 from core.api.routes.creative import router as creative_router
 from core.api.routes.pm import router as pm_router
 from core.api.routes.assistant import router as assistant_router
@@ -27,9 +29,37 @@ from intelligence.graph.api import router as graph_router
 from api.middleware.rate_limit import setup_rate_limiting
 from core.health.credential_watcher import CredentialWatcher
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
 
-app = FastAPI(title="Publisher OS API", version="2.0.0", redirect_slashes=False)
+
+@asynccontextmanager
+async def lifespan_manager(app: FastAPI):
+    scheduler = None
+    try:
+        from core.scheduler.crew_scheduler import init_scheduler
+
+        scheduler = init_scheduler()
+        logging.getLogger(__name__).info("PublisherScheduler iniciado")
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Scheduler nao iniciado: %s", exc)
+
+    yield
+
+    if scheduler:
+        try:
+            scheduler.stop()
+        except Exception as exc:
+            logging.getLogger(__name__).warning("Erro ao encerrar scheduler: %s", exc)
+
+
+app = FastAPI(
+    title="Publisher OS API",
+    version="2.0.0",
+    redirect_slashes=False,
+    lifespan=lifespan_manager,
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -49,6 +79,7 @@ app.include_router(system_router)
 app.include_router(events_router)
 app.include_router(briefing_router)
 app.include_router(intelligence_router)
+app.include_router(cost_tracker_router)
 app.include_router(creative_router)
 app.include_router(pm_router)
 app.include_router(assistant_router)
@@ -68,7 +99,11 @@ app.include_router(graph_router)
 async def list_mcp_tools():
     try:
         from intelligence.mcp.tools_server import TOOLS
-        return {"tools": [{"name": t.name, "description": t.description} for t in TOOLS], "total": len(TOOLS)}
+
+        return {
+            "tools": [{"name": t.name, "description": t.description} for t in TOOLS],
+            "total": len(TOOLS),
+        }
     except Exception as e:
         return {"tools": [], "total": 0, "error": str(e)}
 
@@ -76,26 +111,40 @@ async def list_mcp_tools():
 # ══ Cockpit 3 Modos ══
 from enum import Enum as PyEnum
 
+
 class CockpitMode(str, PyEnum):
     CEO = "ceo"
     OPS = "ops"
     DEV = "dev"
 
+
 @app.get("/api/cockpit/{mode}")
 async def cockpit_mode(mode: CockpitMode):
     import redis as redis_lib
+
     r = redis_lib.Redis(host="redis", port=6379, decode_responses=True)
 
     if mode == CockpitMode.CEO:
         try:
             import psycopg2
-            conn = psycopg2.connect(host="supabase-db", port=5432, user="postgres", password="r3UQy0fpwfIUXYLOFNTT3mD", dbname="postgres")
+
+            conn = psycopg2.connect(
+                host="supabase-db",
+                port=5432,
+                user="postgres",
+                password="r3UQy0fpwfIUXYLOFNTT3mD",
+                dbname="postgres",
+            )
             cur = conn.cursor()
             cur.execute("SELECT COUNT(*) FROM jobs WHERE status = 'awaiting_approval'")
             pending = cur.fetchone()[0]
-            cur.execute("SELECT COUNT(*) FROM jobs WHERE status = 'published' AND created_at > CURRENT_DATE")
+            cur.execute(
+                "SELECT COUNT(*) FROM jobs WHERE status = 'published' AND created_at > CURRENT_DATE"
+            )
             published = cur.fetchone()[0]
-            cur.execute("SELECT COUNT(*) FROM jobs WHERE status IN ('queued','running')")
+            cur.execute(
+                "SELECT COUNT(*) FROM jobs WHERE status IN ('queued','running')"
+            )
             active = cur.fetchone()[0]
             conn.close()
         except Exception:
@@ -109,7 +158,9 @@ async def cockpit_mode(mode: CockpitMode):
             "published_today": published,
             "active_jobs": active,
             "daily_llm_cost": daily_cost,
-            "recommendation": "Aprovar conteúdo pendente" if pending > 0 else "Tudo em dia!"
+            "recommendation": "Aprovar conteúdo pendente"
+            if pending > 0
+            else "Tudo em dia!",
         }
 
     elif mode == CockpitMode.OPS:
@@ -132,19 +183,20 @@ async def cockpit_mode(mode: CockpitMode):
             "active_crews": [c for c in crews if c.get("status") == "running"],
             "failed_crews": [c for c in crews if c.get("status") == "failed"],
             "completed_crews": [c for c in crews if c.get("status") == "completed"],
-            "recent_triggers": triggers[:5]
+            "recent_triggers": triggers[:5],
         }
 
     else:  # DEV
         try:
             from core.policy_engine_v2 import get_daily_spend, MODELS
+
             daily = get_daily_spend()
             models_data = [
                 {
                     "name": m.name,
                     "cost_per_1k": m.cost_per_1k,
                     "daily_spent": daily.get(m.name, 0),
-                    "daily_limit": m.max_daily_usd
+                    "daily_limit": m.max_daily_usd,
                 }
                 for m in MODELS
             ]
@@ -166,10 +218,12 @@ from intelligence.ml.viral_predictor import predict_engagement, train_model_from
 from intelligence.modes.war_mode import activate_war_mode, check_war_status
 from pydantic import BaseModel as PydanticBase
 
+
 class JudgeRequest(PydanticBase):
     content: str
     page_id: str = "afamiliatigrereal"
     format_type: str = "carrossel"
+
 
 @app.post("/api/v1/judge/evaluate")
 async def judge_evaluate(request: JudgeRequest):
@@ -186,22 +240,34 @@ class PredictRequest(PydanticBase):
     hour: int = None
     day_of_week: int = None
 
+
 class WarRequest(PydanticBase):
     topic: str
     pages: list = None
     reason: str = "manual"
 
+
 @app.post("/api/v1/predict/engagement")
 async def predict_eng(request: PredictRequest):
-    return predict_engagement(request.hook, request.body, request.page_id, request.format_type, request.hour, request.day_of_week)
+    return predict_engagement(
+        request.hook,
+        request.body,
+        request.page_id,
+        request.format_type,
+        request.hour,
+        request.day_of_week,
+    )
+
 
 @app.post("/api/v1/predict/train")
 async def train_predictor():
     return train_model_from_history()
 
+
 @app.post("/api/v1/war-mode/activate")
 async def war_activate(request: WarRequest):
     return activate_war_mode(request.topic, request.pages, request.reason)
+
 
 @app.get("/api/v1/war-mode/{war_id}/status")
 async def war_status(war_id: str):
@@ -226,24 +292,38 @@ class NarrateRequest(PydBase2):
 @app.post("/api/v1/generate/image")
 async def gen_image(request: ImageGenRequest):
     from skills.design.image_generator import generate_image
+
     return await generate_image(request.prompt, request.width, request.height)
 
 
 @app.post("/api/v1/generate/narration")
 async def gen_narration(request: NarrateRequest):
     from skills.audio.f5_tts_narrator import narrate_f5tts
+
     return await narrate_f5tts(request.text, request.page_id, speed=request.speed)
 
 
 @app.post("/api/v1/generate/narration/edge-tts")
 async def gen_narration_edge(request: NarrateRequest):
     from skills.audio.f5_tts_narrator import narrate_edge_tts
+
     return await narrate_edge_tts(request.text, request.page_id)
 
 
-from intelligence.publishing.postiz_client import publish_to_postiz, get_publish_queue, check_postiz
+from intelligence.publishing.postiz_client import (
+    publish_to_postiz,
+    get_publish_queue,
+    check_postiz,
+)
+from core.db import query
+from core.queue.bullmq_bridge import enqueue_publish_job, get_job_status
 from intelligence.newsletter.codigo_do_agora import generate_newsletter
-from intelligence.publishing.dm_automation import generate_dm_response, get_dm_queue, get_leads
+from intelligence.publishing.dm_automation import (
+    generate_dm_response,
+    get_dm_queue,
+    get_leads,
+)
+
 
 @app.get("/api/v1/postiz/status")
 async def postiz_status():
@@ -251,21 +331,506 @@ async def postiz_status():
     queue = await get_publish_queue()
     return {"active": active, "queue_size": len(queue)}
 
+
 @app.get("/api/v1/postiz/queue")
 async def postiz_queue():
     return {"queue": await get_publish_queue()}
+
+
+@app.get("/api/v1/argos/publish-status")
+async def argos_publish_status():
+    stats = query(
+        """
+        SELECT
+          (SELECT COUNT(*) FROM social_accounts) AS accounts_count,
+          (SELECT COUNT(*) FROM posts WHERE status IN ('draft','scheduled','publishing')) AS active_queue_count,
+          (SELECT COUNT(*) FROM posts WHERE status = 'published') AS published_count,
+          (SELECT COUNT(*) FROM posts WHERE status = 'failed') AS failed_count
+        """
+    )
+    row = stats[0] if stats else {}
+    return {
+        "online": True,
+        "accounts_count": row.get("accounts_count", 0),
+        "active_queue_count": row.get("active_queue_count", 0),
+        "published_count": row.get("published_count", 0),
+        "failed_count": row.get("failed_count", 0),
+    }
+
+
+@app.get("/api/v1/argos/publish-queue")
+async def argos_publish_queue():
+    rows = (
+        query(
+            """
+        SELECT
+          p.id,
+          p.caption,
+          p.media_url,
+          p.media_type,
+          p.status,
+          p.worker_job_id,
+          p.scheduled_at,
+          p.published_at,
+          p.created_at,
+          p.ig_post_id,
+          sa.name AS account_name,
+          sa.platform,
+          sa.id AS account_id
+        FROM posts p
+        JOIN social_accounts sa ON sa.id = p.account_id
+        ORDER BY COALESCE(p.scheduled_at, p.created_at) DESC, p.created_at DESC
+        LIMIT 100
+        """
+        )
+        or []
+    )
+
+    items = [
+        {
+            "id": row.get("id"),
+            "content": row.get("caption") or "(sem legenda)",
+            "media_url": row.get("media_url"),
+            "media_type": row.get("media_type"),
+            "status": row.get("status"),
+            "scheduled_at": row.get("scheduled_at"),
+            "published_at": row.get("published_at"),
+            "created_at": row.get("created_at"),
+            "account": {
+                "id": row.get("account_id"),
+                "name": row.get("account_name"),
+                "platform": row.get("platform"),
+            },
+            "ig_post_id": row.get("ig_post_id"),
+        }
+        for row in rows
+    ]
+
+    return {"items": items}
+
+
+@app.get("/api/v1/argos/social-accounts")
+async def argos_social_accounts():
+    rows = (
+        query(
+            """
+        SELECT
+          id,
+          platform,
+          name,
+          ig_user_id,
+          followers_count,
+          created_at,
+          updated_at
+        FROM social_accounts
+        ORDER BY created_at DESC
+        """
+        )
+        or []
+    )
+    return {"items": rows}
+
+
+@app.post("/api/v1/argos/social-accounts")
+async def argos_create_social_account(payload: dict):
+    platform = payload.get("platform")
+    name = payload.get("name")
+    ig_user_id = payload.get("ig_user_id")
+    access_token = payload.get("access_token")
+    followers_count = int(payload.get("followers_count", 0) or 0)
+
+    if not platform or not name:
+        return {"ok": False, "error": "platform and name are required"}
+
+    rows = (
+        query(
+            """
+        INSERT INTO social_accounts (platform, name, ig_user_id, access_token, followers_count)
+        VALUES (%s, %s, %s, %s, %s)
+        RETURNING id, platform, name, ig_user_id, followers_count, created_at, updated_at
+        """,
+            (platform, name, ig_user_id, access_token, followers_count),
+        )
+        or []
+    )
+
+    return {"ok": True, "item": rows[0] if rows else None}
+
+
+@app.get("/api/v1/argos/analytics")
+async def argos_analytics():
+    kpis_row = (
+        query(
+            """
+            SELECT
+              COUNT(*) FILTER (WHERE p.status = 'published') AS published_posts,
+              COALESCE(SUM(pm.reach), 0) AS total_reach,
+              COALESCE(SUM(pm.impressions), 0) AS total_impressions,
+              COALESCE(AVG(pm.engagement_rate), 0) AS avg_engagement
+            FROM posts p
+            LEFT JOIN post_metrics pm ON pm.post_id = p.id
+            """
+        )
+        or [{}]
+    )[0]
+
+    chart_rows = (
+        query(
+            """
+        SELECT
+          TO_CHAR(DATE(COALESCE(pm.collected_at, p.created_at)), 'DD/MM') AS date,
+          COALESCE(SUM(pm.reach), 0) AS views,
+          COALESCE(AVG(pm.engagement_rate), 0) AS engagement
+        FROM posts p
+        LEFT JOIN post_metrics pm ON pm.post_id = p.id
+        GROUP BY DATE(COALESCE(pm.collected_at, p.created_at))
+        ORDER BY DATE(COALESCE(pm.collected_at, p.created_at)) DESC
+        LIMIT 7
+        """
+        )
+        or []
+    )
+
+    ranking_rows = (
+        query(
+            """
+        SELECT
+          COALESCE(p.caption, '(sem legenda)') AS title,
+          sa.platform,
+          COALESCE(pm.reach, 0) AS views,
+          COALESCE(pm.engagement_rate, 0) AS engagement
+        FROM posts p
+        JOIN social_accounts sa ON sa.id = p.account_id
+        LEFT JOIN post_metrics pm ON pm.post_id = p.id
+        ORDER BY COALESCE(pm.reach, 0) DESC, COALESCE(pm.engagement_rate, 0) DESC
+        LIMIT 5
+        """
+        )
+        or []
+    )
+
+    bottom_rows = list(reversed(ranking_rows[-5:])) if ranking_rows else []
+
+    return {
+        "kpis": [
+            {
+                "label": "Posts publicados",
+                "value": int(kpis_row.get("published_posts", 0) or 0),
+                "change": 0,
+                "format": "number",
+            },
+            {
+                "label": "Reach total",
+                "value": int(kpis_row.get("total_reach", 0) or 0),
+                "change": 0,
+                "format": "number",
+            },
+            {
+                "label": "Impressoes",
+                "value": int(kpis_row.get("total_impressions", 0) or 0),
+                "change": 0,
+                "format": "number",
+            },
+            {
+                "label": "Engajamento medio",
+                "value": float(kpis_row.get("avg_engagement", 0) or 0),
+                "change": 0,
+                "format": "percent",
+            },
+        ],
+        "chart_data": [dict(r) for r in reversed(chart_rows)],
+        "top_posts": [dict(r) for r in ranking_rows[:5]],
+        "bottom_posts": [dict(r) for r in bottom_rows],
+        "source": "argos",
+    }
+
+
+@app.get("/api/v1/argos/approval-queue")
+async def argos_approval_queue():
+    rows = (
+        query(
+            """
+        SELECT
+          p.id,
+          p.caption,
+          p.media_url,
+          p.media_type,
+          p.status,
+          p.created_at,
+          sa.id AS account_id,
+          sa.name AS account_name,
+          sa.platform
+        FROM posts p
+        JOIN social_accounts sa ON sa.id = p.account_id
+        WHERE p.status = 'draft'
+        ORDER BY p.created_at DESC
+        LIMIT 100
+        """
+        )
+        or []
+    )
+
+    return {
+        "items": [
+            {
+                "id": row.get("id"),
+                "caption": row.get("caption") or "(sem legenda)",
+                "media_url": row.get("media_url"),
+                "media_type": row.get("media_type"),
+                "status": row.get("status"),
+                "created_at": row.get("created_at"),
+                "account": {
+                    "id": row.get("account_id"),
+                    "name": row.get("account_name"),
+                    "platform": row.get("platform"),
+                },
+            }
+            for row in rows
+        ]
+    }
+
+
+@app.patch("/api/v1/argos/posts/{post_id}/schedule")
+async def argos_schedule_post(post_id: str, payload: dict):
+    scheduled_at = payload.get("scheduled_at")
+    if not scheduled_at:
+        return {"ok": False, "error": "scheduled_at is required"}
+
+    rows = (
+        query(
+            """
+        UPDATE posts
+        SET status = 'scheduled', scheduled_at = %s::timestamptz, updated_at = NOW()
+        WHERE id = %s::uuid
+        RETURNING id, status, scheduled_at
+        """,
+            (scheduled_at, post_id),
+        )
+        or []
+    )
+
+    return {"ok": bool(rows), "item": rows[0] if rows else None}
+
+
+@app.delete("/api/v1/argos/posts/{post_id}")
+async def argos_delete_post(post_id: str):
+    query("DELETE FROM posts WHERE id = %s::uuid", (post_id,))
+    return {"ok": True}
+
+
+@app.get("/api/v1/argos/posts")
+async def argos_list_posts():
+    rows = (
+        query(
+            """
+        SELECT
+          p.id,
+          p.caption,
+          p.media_url,
+          p.media_type,
+          p.status,
+          p.scheduled_at,
+          p.published_at,
+          p.created_at,
+          sa.id AS account_id,
+          sa.name AS account_name,
+          sa.platform
+        FROM posts p
+        JOIN social_accounts sa ON sa.id = p.account_id
+        ORDER BY p.created_at DESC
+        LIMIT 100
+        """
+        )
+        or []
+    )
+
+    return {
+        "items": [
+            {
+                "id": row.get("id"),
+                "caption": row.get("caption") or "(sem legenda)",
+                "media_url": row.get("media_url"),
+                "media_type": row.get("media_type"),
+                "status": row.get("status"),
+                "worker_job_id": row.get("worker_job_id"),
+                "scheduled_at": row.get("scheduled_at"),
+                "published_at": row.get("published_at"),
+                "created_at": row.get("created_at"),
+                "account": {
+                    "id": row.get("account_id"),
+                    "name": row.get("account_name"),
+                    "platform": row.get("platform"),
+                },
+            }
+            for row in rows
+        ]
+    }
+
+
+@app.post("/api/v1/argos/posts")
+async def argos_create_post(payload: dict):
+    account_id = payload.get("account_id")
+    caption = payload.get("caption")
+    media_url = payload.get("media_url")
+    media_type = payload.get("media_type") or "IMAGE"
+    format_type = payload.get("format") or "single"
+    status = payload.get("status") or "draft"
+
+    if not account_id or not caption:
+        return {"ok": False, "error": "account_id and caption are required"}
+
+    rows = (
+        query(
+            """
+        INSERT INTO posts (account_id, caption, media_url, media_type, format, status)
+        VALUES (%s::uuid, %s, %s, %s, %s, %s)
+        RETURNING id, caption, media_url, media_type, format, status, created_at
+        """,
+            (account_id, caption, media_url, media_type, format_type, status),
+        )
+        or []
+    )
+
+    return {"ok": True, "item": rows[0] if rows else None}
+
+
+@app.post("/api/v1/argos/posts/{post_id}/enqueue")
+async def argos_enqueue_post(post_id: str):
+    rows = (
+        query(
+            """
+        SELECT
+          p.id,
+          p.caption,
+          p.media_url,
+          p.media_type,
+          p.status,
+          sa.id AS account_id
+        FROM posts p
+        JOIN social_accounts sa ON sa.id = p.account_id
+        WHERE p.id = %s::uuid
+        LIMIT 1
+        """,
+            (post_id,),
+        )
+        or []
+    )
+
+    if not rows:
+        return {"ok": False, "error": "post not found"}
+
+    post = rows[0]
+    if post.get("status") not in ("scheduled", "draft", "failed"):
+        return {
+            "ok": False,
+            "error": f"post status {post.get('status')} cannot be enqueued",
+        }
+
+    job_id = await enqueue_publish_job(
+        account_id=str(post.get("account_id")),
+        post_data={
+            "id": str(post.get("id")),
+            "caption": post.get("caption") or "",
+            "mediaUrl": post.get("media_url") or "",
+            "mediaType": (post.get("media_type") or "IMAGE").upper(),
+        },
+    )
+
+    query(
+        "UPDATE posts SET status = 'publishing', worker_job_id = %s, updated_at = NOW() WHERE id = %s::uuid",
+        (job_id, post_id),
+    )
+
+    return {"ok": True, "job_id": job_id, "post_id": post_id}
+
+
+@app.post("/api/v1/argos/posts/enqueue-ready")
+async def argos_enqueue_ready_posts():
+    rows = (
+        query(
+            """
+        SELECT
+          p.id,
+          p.caption,
+          p.media_url,
+          p.media_type,
+          sa.id AS account_id
+        FROM posts p
+        JOIN social_accounts sa ON sa.id = p.account_id
+        WHERE p.status = 'scheduled'
+          AND (p.scheduled_at IS NULL OR p.scheduled_at <= NOW())
+        ORDER BY COALESCE(p.scheduled_at, p.created_at) ASC
+        LIMIT 25
+        """
+        )
+        or []
+    )
+
+    enqueued = []
+    for post in rows:
+        job_id = await enqueue_publish_job(
+            account_id=str(post.get("account_id")),
+            post_data={
+                "id": str(post.get("id")),
+                "caption": post.get("caption") or "",
+                "mediaUrl": post.get("media_url") or "",
+                "mediaType": (post.get("media_type") or "IMAGE").upper(),
+            },
+        )
+        query(
+            "UPDATE posts SET status = 'publishing', worker_job_id = %s, updated_at = NOW() WHERE id = %s::uuid",
+            (job_id, str(post.get("id"))),
+        )
+        enqueued.append({"post_id": str(post.get("id")), "job_id": job_id})
+
+    return {"ok": True, "count": len(enqueued), "items": enqueued}
+
+
+@app.get("/api/v1/argos/publish-ops")
+async def argos_publish_ops():
+    rows = (
+        query(
+            """
+        SELECT id, status, worker_job_id
+        FROM posts
+        WHERE worker_job_id IS NOT NULL
+        ORDER BY created_at DESC
+        LIMIT 50
+        """
+        )
+        or []
+    )
+
+    items = []
+    for row in rows:
+        job_id = row.get("worker_job_id")
+        status_info = await get_job_status(job_id) if job_id else None
+        items.append(
+            {
+                "post_id": row.get("id"),
+                "post_status": row.get("status"),
+                "worker_job_id": job_id,
+                "job": status_info,
+            }
+        )
+
+    return {"items": items}
+
 
 @app.post("/api/v1/newsletter/generate")
 async def newsletter_gen(topic: str = "viagem em família", edition: int = 1):
     return await generate_newsletter(topic, edition)
 
+
 @app.post("/api/v1/dm/respond")
 async def dm_respond(message: str, page_id: str = "afamiliatigrereal"):
     return generate_dm_response(message, page_id)
 
+
 @app.get("/api/v1/dm/queue")
 async def dm_queue():
     return {"queue": get_dm_queue()}
+
 
 @app.get("/api/v1/dm/leads")
 async def dm_leads():
@@ -282,28 +847,48 @@ async def health():
     return {"status": "healthy", "timestamp": datetime.now().isoformat()}
 
 
-from intelligence.memory.memory_service import get_context_for_production, get_top_hooks, CATEGORIES
+from intelligence.memory.memory_service import (
+    get_context_for_production,
+    get_top_hooks,
+    CATEGORIES,
+)
+
 
 @app.get("/api/v1/memory/context")
-async def memory_context(page_id: str = "afamiliatigrereal", topic: str = "", format_type: str = "carrossel"):
+async def memory_context(
+    page_id: str = "afamiliatigrereal", topic: str = "", format_type: str = "carrossel"
+):
     """Historical RAG: contexto completo antes de produzir."""
     return get_context_for_production(page_id, topic, format_type)
 
+
 @app.get("/api/v1/memory/hooks")
-async def memory_hooks(page_id: str = "afamiliatigrereal", format_type: str = "", min_engagement: float = 0.0, limit: int = 5):
+async def memory_hooks(
+    page_id: str = "afamiliatigrereal",
+    format_type: str = "",
+    min_engagement: float = 0.0,
+    limit: int = 5,
+):
     return {"hooks": get_top_hooks(page_id, format_type, min_engagement, limit)}
+
 
 @app.get("/api/v1/memory/categories")
 async def memory_categories():
     return CATEGORIES
 
 
-from intelligence.ab_testing.trial_reels import create_ab_test, select_winner, list_ab_tests
+from intelligence.ab_testing.trial_reels import (
+    create_ab_test,
+    select_winner,
+    list_ab_tests,
+)
 from intelligence.gamification.xp_system import award_xp, get_profile
+
 
 class ABRequest(PydBase2):
     topic: str
     page_id: str = "afamiliatigrereal"
+
 
 @app.post("/api/v1/ab-test/create")
 async def ab_create(request: ABRequest):
@@ -311,17 +896,21 @@ async def ab_create(request: ABRequest):
     award_xp("ab_test_created")
     return test.model_dump()
 
+
 @app.post("/api/v1/ab-test/{test_id}/winner")
 async def ab_winner(test_id: str, winner: str = "auto"):
     return select_winner(test_id, winner)
+
 
 @app.get("/api/v1/ab-test/list")
 async def ab_list():
     return {"tests": list_ab_tests()}
 
+
 @app.post("/api/v1/xp/award")
 async def xp_award(action: str = "content_produced"):
     return award_xp(action)
+
 
 @app.get("/api/v1/xp/profile")
 async def xp_profile():

@@ -230,6 +230,26 @@ services:
     networks:
       - publisher-net
 
+  publish-worker:
+    profiles: ["argos-worker"]
+    build:
+      context: ./services/publish-worker
+      dockerfile: Dockerfile
+    env_file: .env
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - DATABASE_URL=postgresql://postgres:${SUPABASE_DB_PASSWORD}@supabase-db:5432/postgres
+      - JWT_SECRET=${JWT_SECRET}
+      - MY_WHATSAPP_NUMBER=${MY_WHATSAPP_NUMBER}
+    volumes:
+      - publish_worker_whatsapp_session:/app/whatsapp-session
+    depends_on:
+      - redis
+      - supabase-db
+    restart: unless-stopped
+    networks:
+      - publisher-net
+
   # --- Camada 7: Geração de Conteúdo / Design ---
   comfyui:
     image: comfyui/comfyui
@@ -401,6 +421,7 @@ volumes:
   comfyui_data:
   comfyui_models:
   postiz_data:
+  publish_worker_whatsapp_session:
 
 networks:
   publisher-net:
