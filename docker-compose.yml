@@ -1,5 +1,3 @@
-version: '3.9'
-
 # PROFILES:
 # docker-compose up                        → core only (FastAPI, Redis, Supabase, LiteLLM, n8n)
 # docker-compose --profile ai up           → + Ollama
