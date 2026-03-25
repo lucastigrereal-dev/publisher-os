@@ -49,7 +49,8 @@
 ### Learning System
 
 - memoria atual do backend: `done`
-- performance loop totalmente conectado ao schema novo: `planned`
+- learning loop inicial via `/api/v1/argos/learning-loop`: `done`
+- performance loop totalmente conectado ao schema novo: `in_progress`
 - dedup por embedding: `planned`
 
 ### Metrics Sync

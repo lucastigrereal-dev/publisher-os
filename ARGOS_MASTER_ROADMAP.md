@@ -44,7 +44,8 @@ Levar `publisher-os` + `publisher-os-cockpit` ate o estado final de um unico sis
 
 - briefing -> jobs -> approval -> queue -> worker - `in_progress`
 - metrics sync real automatizado - `planned`
-- learning loop real no dominio novo - `planned`
+- learning loop inicial no dominio novo - `done`
+- learning loop real completo no dominio novo - `in_progress`
 
 ## Block 6 - Runtime Governance
 

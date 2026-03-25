@@ -324,6 +324,7 @@ from intelligence.publishing.dm_automation import (
     get_leads,
 )
 from intelligence.publishing.instagram_metrics_sync import sync_post_metrics
+from intelligence.learning.argos_learning_loop import run_argos_learning_loop
 
 
 @app.get("/api/v1/postiz/status")
@@ -821,6 +822,11 @@ async def argos_publish_ops():
 @app.post("/api/v1/argos/metrics-sync")
 async def argos_metrics_sync(limit: int = 20):
     return await sync_post_metrics(limit=limit)
+
+
+@app.post("/api/v1/argos/learning-loop")
+async def argos_learning_loop(limit: int = 10):
+    return run_argos_learning_loop(limit=limit)
 
 
 @app.post("/api/v1/newsletter/generate")
