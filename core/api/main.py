@@ -2,7 +2,10 @@
 
 from contextlib import asynccontextmanager
 import logging
+import os
 from datetime import datetime
+from urllib.parse import urlencode
+import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -457,6 +460,138 @@ async def argos_create_social_account(payload: dict):
     )
 
     return {"ok": True, "item": rows[0] if rows else None}
+
+
+@app.get("/api/v1/argos/oauth/url")
+async def argos_oauth_url():
+    """Gera URL de autorizacao Instagram OAuth."""
+    app_id = os.getenv("META_APP_ID", "")
+    redirect_uri = os.getenv("META_REDIRECT_URI", "")
+    if not app_id:
+        return {"ok": False, "error": "META_APP_ID not configured in .env"}
+    scopes = "instagram_business_basic,instagram_business_content_publish,pages_read_engagement,pages_show_list"
+    params = urlencode({
+        "client_id": app_id,
+        "redirect_uri": redirect_uri,
+        "scope": scopes,
+        "response_type": "code",
+    })
+    url = f"https://www.facebook.com/dialog/oauth?{params}"
+    return {"ok": True, "auth_url": url, "redirect_uri": redirect_uri}
+
+
+@app.post("/api/v1/argos/oauth/token")
+async def argos_oauth_token(payload: dict):
+    """Troca code OAuth por token e atualiza contas."""
+    code = payload.get("code")
+    if not code:
+        return {"ok": False, "error": "code is required"}
+
+    app_id = os.getenv("META_APP_ID", "")
+    app_secret = os.getenv("META_APP_SECRET", "")
+    redirect_uri = os.getenv("META_REDIRECT_URI", "")
+    if not app_id or not app_secret:
+        return {"ok": False, "error": "META_APP_ID/META_APP_SECRET not configured"}
+
+    try:
+        async with httpx.AsyncClient() as client:
+            resp = await client.get(
+                f"https://graph.facebook.com/v21.0/oauth/access_token",
+                params={"client_id": app_id, "client_secret": app_secret, "code": code, "redirect_uri": redirect_uri},
+            )
+            if not resp.is_success:
+                return {"ok": False, "error": f"Token exchange failed: {resp.text}"}
+            short_token = resp.json().get("access_token")
+
+            resp = await client.get(
+                f"https://graph.facebook.com/v21.0/oauth/access_token",
+                params={"grant_type": "fb_exchange_token", "client_id": app_id, "client_secret": app_secret, "fb_exchange_token": short_token},
+            )
+            if not resp.is_success:
+                return {"ok": False, "error": f"Long-lived token exchange failed: {resp.text}"}
+            data = resp.json()
+            long_token = data["access_token"]
+
+            resp = await client.get(
+                f"https://graph.facebook.com/v21.0/me/accounts",
+                params={"access_token": long_token},
+            )
+            if not resp.is_success:
+                return {"ok": False, "error": f"Pages fetch failed: {resp.text}"}
+            pages = resp.json().get("data", [])
+
+            results = []
+            for page in pages:
+                page_id = page["id"]
+                page_name = page["name"]
+                page_token = page.get("access_token", long_token)
+
+                resp = await client.get(
+                    f"https://graph.facebook.com/v21.0/{page_id}",
+                    params={"access_token": long_token, "fields": "instagram_business_account"},
+                )
+                if not resp.is_success:
+                    continue
+                ig_data = resp.json()
+                ig_biz_id = ig_data.get("instagram_business_account", {}).get("id")
+                if not ig_biz_id:
+                    continue
+
+                key = page_name.lower().replace(" ", "_")
+                query(
+                    "UPDATE social_accounts SET ig_user_id=%s, access_token=%s, updated_at=NOW() WHERE name=%s OR ig_user_id LIKE %s",
+                    (ig_biz_id, page_token, key, f"placeholder_{key}"),
+                )
+                results.append({"page": page_name, "ig_biz_id": ig_biz_id})
+
+            return {"ok": True, "accounts_updated": len(results), "details": results}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
+@app.get("/api/v1/argos/oauth/callback")
+async def argos_oauth_callback(
+    code: str = "",
+    state: str = "",
+    error: str = "",
+    error_description: str = "",
+    error_reason: str = "",
+):
+    """OAuth callback — Meta redireciona aqui apos autorizacao.
+
+    P1.5: Esta rota eh um STUB seguro. NAO troca code por token.
+    Apenas confirma que a rota existe e esta acessivel.
+
+    No futuro (P1.6+), quando Lucas autorizar OAuth real, esta rota
+    fara o token exchange chamando o endpoint POST /api/v1/argos/oauth/token
+    internamente.
+    """
+    if error:
+        return {
+            "status": "oauth_error",
+            "error": error,
+            "error_description": error_description[:200] if error_description else "",
+            "error_reason": error_reason[:200] if error_reason else "",
+            "next_action": "Verifique com Lucas. Possivelmente o usuario negou a autorizacao.",
+        }
+
+    if not code:
+        return {
+            "status": "human_required",
+            "message": "OAuth callback route is reachable. Real token exchange is disabled in P1.5.",
+            "next_action": "Quando Lucas autorizar, complete o fluxo OAuth no navegador. O callback recebera o code automaticamente.",
+            "redirect_uri": os.getenv("META_REDIRECT_URI", ""),
+        }
+
+    return {
+        "status": "received_code_dry_run",
+        "message": "OAuth code received but token exchange is disabled in P1.5.",
+        "code_received": True,
+        "code_length": len(code),
+        "state": state[:50] if state else "",
+        "token_exchange": "disabled",
+        "next_action": "Para trocar o code por token, use: POST /api/v1/argos/oauth/token com o code. Ou rode: python oauth_setup.py callback --code CODE",
+    }
 
 
 @app.get("/api/v1/argos/analytics")
