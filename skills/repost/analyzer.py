@@ -4,7 +4,7 @@ import json
 from litellm import completion
 
 PROXY_BASE = os.environ.get("LITELLM_PROXY_URL", "http://litellm:4000")
-PROXY_KEY = os.environ.get("LITELLM_MASTER_KEY", "sk-pub-os-UwN4DEcTMMzB6SxxSaJpaj")
+PROXY_KEY = os.environ.get("LITELLM_MASTER_KEY", "")
 
 
 class Analyzer:

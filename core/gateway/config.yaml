@@ -6,49 +6,54 @@ model_list:
       api_base: "http://ollama:11434"
       timeout: 120
 
-  # ══ CLOUD BARATO via OpenRouter ══
+  # ══ CLOUD BARATO via Anthropic direto ══
   - model_name: "cloud-cheap"
     litellm_params:
-      model: "openrouter/deepseek/deepseek-chat-v3-0324"
-      api_key: "os.environ/OPENROUTER_API_KEY"
-      api_base: "https://openrouter.ai/api/v1"
+      model: "anthropic/claude-haiku-4-5-20251001"
+      api_key: "os.environ/ANTHROPIC_API_KEY"
       timeout: 60
 
   - model_name: "cloud-fast"
     litellm_params:
-      model: "openrouter/meta-llama/llama-3.3-70b-instruct"
-      api_key: "os.environ/OPENROUTER_API_KEY"
-      api_base: "https://openrouter.ai/api/v1"
+      model: "anthropic/claude-haiku-4-5-20251001"
+      api_key: "os.environ/ANTHROPIC_API_KEY"
       timeout: 60
 
-  # ══ CLOUD INTELIGENTE via OpenRouter ══
+  # ══ CLOUD INTELIGENTE via Anthropic direto ══
   - model_name: "cloud-strong"
     litellm_params:
-      model: "openrouter/anthropic/claude-sonnet-4"
-      api_key: "os.environ/OPENROUTER_API_KEY"
-      api_base: "https://openrouter.ai/api/v1"
+      model: "anthropic/claude-sonnet-4-6"
+      api_key: "os.environ/ANTHROPIC_API_KEY"
       timeout: 120
 
   - model_name: "cloud-gpt"
     litellm_params:
-      model: "openrouter/openai/gpt-4o"
-      api_key: "os.environ/OPENROUTER_API_KEY"
-      api_base: "https://openrouter.ai/api/v1"
+      model: "anthropic/claude-sonnet-4-6"
+      api_key: "os.environ/ANTHROPIC_API_KEY"
       timeout: 120
 
   - model_name: "cloud-gemini"
     litellm_params:
-      model: "openrouter/google/gemini-2.5-pro-preview"
-      api_key: "os.environ/OPENROUTER_API_KEY"
-      api_base: "https://openrouter.ai/api/v1"
+      model: "anthropic/claude-sonnet-4-6"
+      api_key: "os.environ/ANTHROPIC_API_KEY"
       timeout: 120
 
-  # ══ CLOUD MÁXIMO (só emergência/planejamento) ══
-  - model_name: "cloud-max"
+  # ══ GEMINI 2.5 FLASH via OpenRouter (legendas em massa — ~$0.0003/call) ══
+  - model_name: "caption-fast"
     litellm_params:
-      model: "openrouter/anthropic/claude-opus-4"
+      model: "openrouter/google/gemini-2.5-flash-preview"
       api_key: "os.environ/OPENROUTER_API_KEY"
       api_base: "https://openrouter.ai/api/v1"
+      timeout: 30
+    # Uso ideal: gerar 6 variações de legenda de uma vez (batch captions)
+    # Custo: ~$0.0003/call vs $0.003 do Haiku — 10x mais barato para texto curto
+
+  # ══ CLOUD MÁXIMO (só emergência/planejamento) ══
+  # TODO: trocar de volta pro OpenRouter quando recarregar créditos
+  - model_name: "cloud-max"
+    litellm_params:
+      model: "anthropic/claude-sonnet-4-6"
+      api_key: "os.environ/ANTHROPIC_API_KEY"
       timeout: 180
 
 router_settings:
@@ -69,4 +74,4 @@ litellm_settings:
     - {"cloud-max": ["cloud-strong"]}
 
 general_settings:
-  master_key: "sk-pub-os-UwN4DEcTMMzB6SxxSaJpaj"
+  master_key: "os.environ/LITELLM_MASTER_KEY"

@@ -1,16 +1,17 @@
 """
 Configuração central de LLMs para os agentes JARVIS.
-API key hardcoded porque os.getenv não funciona dentro do container Docker corretamente.
 Workers usam Qwen local (R$0). Manager usa Claude Sonnet ($0.02/sessão).
 """
 import os
-# Override: forçar que todo LiteLLM/CrewAI use a key do publisher-os, nao a OPENAI_API_KEY placeholder
-os.environ["OPENAI_API_KEY"] = "sk-pub-os-UwN4DEcTMMzB6SxxSaJpaj"
 
+# LiteLLM master key via env var — set in .env or docker-compose
+_LITELLM_KEY = os.environ.get("LITELLM_MASTER_KEY")
+if _LITELLM_KEY:
+    os.environ["OPENAI_API_KEY"] = _LITELLM_KEY
 
 from crewai import LLM
 
-LITELLM_KEY = "sk-pub-os-UwN4DEcTMMzB6SxxSaJpaj"
+LITELLM_KEY = os.environ.get("LITELLM_MASTER_KEY", "")
 
 # ═══ LOCAL (95% do uso — custo zero) ═══
 qwen_local = LLM(

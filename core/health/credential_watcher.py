@@ -41,7 +41,7 @@ class CredentialWatcher:
         try:
             import httpx
             t0 = time.time()
-            litellm_key = os.environ.get("LITELLM_MASTER_KEY", "sk-pub-os-UwN4DEcTMMzB6SxxSaJpaj")
+            litellm_key = os.environ.get("LITELLM_MASTER_KEY", "")
             r = httpx.get("http://litellm:4000/health", timeout=5, headers={"Authorization": f"Bearer {litellm_key}"})
             ms = (time.time()-t0)*1000
             if r.status_code == 200:
